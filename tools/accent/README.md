@@ -98,5 +98,10 @@ PYTHON=.venv/bin/python ../hdr/build.sh q6n4-dark                    # q6n4's li
 | `q6n4-jxl-{dark,light}-travel-pill.jxl` | the 48-frame travel sprite, the pill's streak baked in (dark 605, light 405) | the same |
 | `q6n4-jxl-{dark,light}-rim-cap.jxl`, `-rim-bot`, `-rim-top`, `-streak-chip` | the chip's in-face light: end pieces, bottom edge, top edge's 5 frames, the streak's 5 frames | the same |
 
+The alpha of every JXL is lossless (`cjxl -a 0 --keep_invisible=1`), on 10-bit steps with no dither. A lossy alpha
+decodes a little under zero where the image is empty, and a browser that takes the decoder's floats unclamped paints
+those pixels black (Chrome 158: a bar through the label, dots round the spill). Check a rebuilt file with
+`djxl x.jxl x.npy`: the fourth channel must stay inside 0..1.
+
 `tools/hdr/hdr.py` is the shared encoder (JXL and AVIF from the same float arrays: true-peak stamps, even AVIF sides,
 a hash per asset so unchanged ones are skipped, encodes in parallel); `tools/hdr/build.py` holds the targets.

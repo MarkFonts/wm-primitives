@@ -12,6 +12,39 @@ Newest first.
 
 ---
 
+## 2026-12-05 -- the JPEG XL light's alpha is lossless: a lossy alpha goes below zero, and that paints black
+
+A designer saw ReCal's Download button broken: a black bar with dashes through the label, black dots round the
+spill, in both themes, pill and chip, in Chrome 158 on an HDR Mac (156 drew the same files clean). Hiding the rim
+removed the bar, hiding the spill removed the dots, and the AVIF path was clean, so it was the JXL files.
+
+- **The cause.** The JXLs were lossy in the alpha too (`cjxl -a 1`). A lossy channel rings either side of the truth,
+  so where the image is empty the alpha decodes just under zero: `djxl x.jxl x.npy` (floats, unclamped) gives -0.0003
+  across the ten empty rows through the middle of `q5-jxl-light-rim-pill.jxl`, in 8-pixel blocks, and down to -0.019
+  beside its edge; the spill sheets reach -0.003 in scattered blocks of their empty margin. Every JXL but the two
+  2-pixel `rim-bot` strips went negative somewhere. libjxl's integer output clamps that to zero, which is why `djxl`
+  to PNG and Chrome 156 looked right. Chrome 158 takes the floats for an HDR image and does not clamp, and a negative
+  alpha comes out opaque black: the bar is those ten rows, the dashes are the 8-pixel blocks, the dots are the
+  spill's margin. A test page with the same pixels encoded both ways shows it: lossy alpha, bar and dots; lossless
+  alpha, clean. `--premultiply=1` and `--keep_invisible=1` with a lossy alpha do not help.
+- **The fix is in the files.** `tools/hdr/hdr.py` now always writes the alpha lossless (`-a 0`, with
+  `--keep_invisible=1` so the colour under zero alpha stays one colour and has no edge to ring on); the argument
+  that let a caller ask for a lossy alpha is gone. All 22 JXLs are rebuilt and every one decodes to an alpha inside
+  0..1 exactly. No CSS changed, and `src/jxl.js` still gates only on "decodes JXL".
+- **What it cost, and the dither.** Lossless alpha with the old 8-bit dither is 1,157 KB for the light pill sheet
+  (it was 75): noise is the one thing a lossless coder cannot shrink. So the alpha is no longer dithered: it sits on
+  10-bit steps, which do not band, and at effort 9 the sheet is 197 KB (effort 7: 514). q5 light is 197 / 169 / 4 /
+  2 KB (was 75 / 47 / 2 / 1), q5 dark 85 / 66 / 4 / 3 (was 56 / 37 / 2 / 1); all 22 files are 1,032 KB (were 516).
+  Against the old files the light moves by under 0.2% of full scale on average. The big sheets take 10 to 30 s each
+  to encode now.
+- **Seen.** Chrome 158, HDR display, the system page's accent buttons: q5 and q6n4, both themes, pill and chip, the
+  five grounds and the JXL / AVIF side by side, all clean. Safari 26.2 draws the new files clean; it also drew the
+  OLD ones clean as plain images here, so the Safari sighting was not reproduced.
+- **For the hosts.** An app that pinned its q5 buttons to `data-hdr="avif"` to dodge this can drop it once it takes
+  this commit.
+
+---
+
 ## 2026-11-27 -- the tests stop counting as visitors
 
 Every page the behaviour and render tests open is a real host build, and the hosts carry their
