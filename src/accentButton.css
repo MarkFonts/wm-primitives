@@ -458,7 +458,7 @@
    AVIF set above -- broad 300 at the +200 step, peak 405 nits, acid, the 17 state frames stepped from --ab-s, the rim
    inside the ink face -- encoded as its colour at the peak with the coverage that, composited in the page's
    gamma-encoded space, puts it at the AVIF plane's floor + glow over the ground that plane was baked for
-   (tools/hdr/hdr.py coverage()); over any other ground it is the same light. Dithered alpha (8-bit steps); JXL distance 1 / alpha distance 1 (tools/hdr/build.sh q5-light). Everything
+   (tools/hdr/hdr.py coverage()); over any other ground it is the same light. Alpha on 10-bit steps, stored lossless (a lossy alpha dips under zero, which paints black); colour at JXL distance 1 (tools/hdr/build.sh q5-light). Everything
    else is the AVIF rules': the frames, `top: 1px`, no transform or opacity on the light, the label above it, the acid
    label field. The button keeps its ink ground (the AVIF path drops it for its opaque plane). data-hdr="avif" on a
    button keeps it on the AVIF path (the docs' side-by-side). Without wm-jxl none of this matches. */
