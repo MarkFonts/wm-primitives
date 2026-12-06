@@ -309,9 +309,30 @@ glow, and no faded ends.
     ancestor of the HDR overlay). Leaders must follow the labels every frame, and SVG `d` does not
     transition in Safari, so this is a small JS tween rather than CSS transitions. Reduced motion
     snaps.
-  - When the list cannot fit above or below the traveler (Roboto Mono is last in Views, with
-    eleven labels above it), the traveler stops as close to its rule as fits: 7px low in that
-    case.
+  - The traveler always sits exactly on its rule and is never clamped. A side of the list that
+    does not fit is handled in this order:
+    1. It runs past the plot into the chart's own margin. The label column has the svg's full
+       height to itself, away from the readout and the time axis.
+    2. Its step tightens from 15px to 13px.
+    3. Only then are its farthest dimmed labels hidden, pinned ones last and never the traveler.
+       No case at the widths checked needed to hide a label.
+  - Bug fixed: in Views at narrow widths, Roboto Mono's label used to stop five rows below its
+    line.
+  - Supporting changes:
+    - The plot is now at least 372px tall (it was 300 under 600px wide), on the 3px grid. At
+      375×700 the chart still ends at 626px.
+    - Views keeps its split at 10B and its break mark, but the band under the split shrinks from
+      25% to 12%. Rank keeps 25%.
+    - The label column is measured at the loaded font, and re-measured on `loadingdone`, with
+      2px more slack, so Roboto Condensed no longer clips at 513px.
+    - The date pill hides any year label it covers, using its full width plus 4px.
+  - A script checks every family in Rank and Views at 375, 513, 820, and 1440 wide, rolled over
+    by keyboard (96 rollovers). It asserts:
+    - the label is within 1px of its line's end;
+    - no two visible labels are closer than 13px;
+    - every label is inside the frame, with no horizontal scroll.
+
+    No failures.
   - **Stay** puts the traveler at its rule; labels within one label height fade out while the
     rollover lasts, and nothing else moves.
   - **In the list** is round 3 as first pushed.

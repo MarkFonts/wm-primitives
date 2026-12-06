@@ -580,12 +580,12 @@ svg text{ font-family:var(--ui-font); font-variation-settings:var(--ui-fvs); fon
   // ---- geometry: true dates, split log axis (round 1's settled answers)
   let labW = 80;
   function measure(){ const t = document.createElementNS(NS, "text"); t.setAttribute("class", "lab"); svg.appendChild(t);
-    labW = Math.max(...SERIES.map(s => { t.textContent = s.n; return t.getComputedTextLength(); })); t.remove(); }
+    labW = Math.max(...SERIES.map(s => { t.textContent = s.n; return Math.max(t.getComputedTextLength(), t.getBBox().width); })); t.remove(); }
   function scaleFor(m, m0, ph){
     const all = []; SERIES.forEach((_, s) => { for(let k = 0; k < N; k++){ const v = valIn(m, s, k); if(v != null) all.push(v); } });
     const lo = Math.min(...all) / (m === "rank" ? 1.12 : 1.6), hi = Math.max(...all) * (m === "rank" ? 1.25 : 1.6);
     const D = Math.log(hi / lo), d = m === "rank" ? v => Math.log(v / lo) : v => Math.log(hi / v);
-    const B = m === "rank" ? 30 : 1e10, dB = d(B), F = .75;
+    const B = m === "rank" ? 30 : 1e10, dB = d(B), F = m === "rank" ? .75 : .88;
     const y = v => { const t = d(v); return m0.t + ph * (t <= dB ? F * t / dB : F + (1 - F) * (t - dB) / (D - dB)); };
     const cand = m === "rank" ? [1,2,3,5,10,20,30,50,100,200,300,500,1000] : [1e6,3e6,1e7,3e7,1e8,3e8,1e9,3e9,1e10,3e10,1e11,3e11,1e12,3e12,1e13];
     let ticks = [], lastY = -1e9;
@@ -594,8 +594,8 @@ svg text{ font-family:var(--ui-font); font-variation-settings:var(--ui-fvs); fon
   }
   function geometry(){
     const W = Math.round(svg.parentNode.clientWidth) || 600;
-    const m = { l:36, r:Math.ceil(labW + 30), t:12, b:30 };
-    const ph = W < 600 ? 300 : Math.min(456, Math.max(336, Math.round(W * .48 / 24) * 24));
+    const m = { l:36, r:Math.ceil(labW + 32), t:12, b:30 };
+    const ph = W < 600 ? 372 : Math.min(456, Math.max(372, Math.round(W * .48 / 24) * 24));
     const pw = Math.max(120, W - m.l - m.r);
     const x = k => m.l + (T[k] - T[0]) / (T[N - 1] - T[0]) * pw;
     return { W, H:m.t + ph + m.b, m, ph, pw, x, sc:scaleFor(S.m, m, ph) };
@@ -624,11 +624,11 @@ svg text{ font-family:var(--ui-font); font-variation-settings:var(--ui-fvs); fon
   //     solved around it, and the others step aside one slot each, nearest first, 25ms apart.
   //   Stay: the list keeps its places; labels within one label-height of the traveler fade out.
   //   In the list: round 3 as first pushed.
-  const STEP = 15, STAGGER = 25;
+  const STEP = 15, MINSTEP = 13, STAGGER = 25;
   const LS = SERIES.map(() => ({ y:null, from:0, to:0, t0:0, a:1, aFrom:1, aTo:1, anchor:null, dim:false, fill:"" }));
   let labRaf = 0, labGeom = null, travelerY = null;
   function labTargets(P, x, right, m, base, rs, ro, focus){
-    const top = m.t + 6, bot = base - 4, k = N - 1;
+    const top = m.t + 6, bot = base - 4, k = N - 1, LTOP = 6, LBOT = G.H - 8;
     const now = performance.now(), snap = reduced.matches || !!tween || !labGeom || labGeom.W !== G.W || labGeom.m !== S.m;
     labGeom = { right, W:G.W, m:S.m };
     const items = SERIES.map((_, i) => ({ i, y0:P[i][k] })).filter(e => e.y0 != null);
@@ -638,8 +638,21 @@ svg text{ font-family:var(--ui-font); font-variation-settings:var(--ui-fvs); fon
       const y0 = P[rs][k];
       if(S.lo === "room"){
         const rest = ends.filter(e => e.i !== rs), up = rest.filter(e => e.y0 < y0 || (e.y0 === y0 && e.i < rs)), dn = rest.filter(e => !up.includes(e));
-        fixY = Math.min(bot - dn.length * STEP, Math.max(top + up.length * STEP, y0));
-        ends = [...spread(up, top, fixY - STEP, STEP), { i:rs, y0, y:fixY }, ...spread(dn, fixY + STEP, bot, STEP)];
+        // the traveler sits exactly on its rule, never clamped; the others are solved around it.
+        // A side that does not fit (a) runs into the chart's own margin (to the svg's edges, which
+        // the label column has to itself), (b) tightens its step to 13px, (c) hides its farthest
+        // dimmed labels. Never the traveler.
+        fixY = y0;
+        const side = (g, room, place) => {
+          let s = g.length ? Math.min(STEP, room / g.length) : STEP;
+          if(s < MINSTEP){ s = MINSTEP; const fit = Math.max(0, Math.floor(room / MINSTEP));
+            // farthest first: the top of the stack above, the bottom of the stack below; pinned last
+            const far = g.slice().sort((p, q) => (pins.includes(p.i) - pins.includes(q.i)) || (Math.abs(q.y0 - y0) - Math.abs(p.y0 - y0)));
+            far.slice(0, g.length - fit).forEach(e => { e.hide = true; }); }
+          const keep = g.filter(e => !e.hide); place(keep, s); return g; };
+        side(up, fixY - LTOP, (g, s) => spread(g, LTOP, fixY - s, s));
+        side(dn, LBOT - fixY, (g, s) => spread(g, fixY + s, LBOT, s));
+        ends = [...up, { i:rs, y0, y:fixY }, ...dn];
       } else { fixY = y0; ends.forEach(e => { if(e.i === rs) e.y = y0; }); }
     }
     // targets per family; the traveler's spot decides who moves first
@@ -649,7 +662,7 @@ svg text{ font-family:var(--ui-font); font-variation-settings:var(--ui-fvs); fon
     const moving = [];
     SERIES.forEach((_, i) => {
       const L = LS[i], e = tgt[i];
-      let to = e ? e.y : (L.y == null ? P[i][N - 1] : L.y), a = e ? 1 : 0;
+      let to = e && e.y != null ? e.y : (L.y == null ? P[i][N - 1] : L.y), a = e && !e.hide ? 1 : 0;
       if(atLine && S.lo === "stay" && i !== rs && e && Math.abs(e.y - fixY) < 14) a = 0;
       L.anchor = e ? e.y0 : null; L.dim = focus.size > 0 && !focus.has(i);
       L.fill = i === rs ? ro.line : COL[i];
@@ -698,9 +711,10 @@ svg text{ font-family:var(--ui-font); font-variation-settings:var(--ui-fvs); fon
     out.push(`<line class="gl" x1="${m.l}" x2="${right}" y1="${base + .5}" y2="${base + .5}"/>`);
     for(let k = 0; k < N; k++){ const xx = Math.round(x(k)) + .5; out.push(`<line class="gl" x1="${xx}" x2="${xx}" y1="${base}" y2="${base + 3}"/>`); }
     let lastX = -1e9; const px = cur ? x(cur.k) : null;
+    const pillW = cur ? fmtD(cur.k).length * 5.4 + 14 : 0, pillX = cur ? Math.max(m.l, Math.min(right - pillW, px - pillW / 2)) : 0;
     for(let Y = new Date(T[0]).getUTCFullYear() + 1; Y <= new Date(T[N - 1]).getUTCFullYear(); Y++){
       const xx = Math.round(m.l + (Date.UTC(Y, 0, 1) - T[0]) / (T[N - 1] - T[0]) * pw) + .5; if(xx - lastX < 30) continue; lastX = xx;
-      const hide = px != null && Math.abs(xx - px) < 40;
+      const hide = px != null && xx + 14 > pillX - 4 && xx - 14 < pillX + pillW + 4;
       out.push(`<line class="gl" x1="${xx}" x2="${xx}" y1="${base}" y2="${base + 7}"/><text class="ax" x="${xx}" y="${base + 19}" text-anchor="middle" style="opacity:${hide ? 0 : 1}">${Y}</text>`);
     }
     // the crosshair, snapped to the current snapshot, fading at both ends
@@ -845,6 +859,9 @@ svg text{ font-family:var(--ui-font); font-variation-settings:var(--ui-fvs); fon
   addEventListener("hashchange", () => { load(); render(); });
   load(); sync(); measure(); render();
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measure(); draw(); });
+  if(document.fonts) document.fonts.addEventListener("loadingdone", () => { measure(); draw(); });
+  // for the tests: each line's end y and each label's resting target
+  window.__ends = () => G ? pts(G).map(r => r[N - 1]) : [];
   // for the report and the tests: the twelve per theme and their measurements
   window.__twelve = () => ["light","dark"].map(th => { const mt = metrics(th);
     return { theme:th, colors:mt.cols.map((c, i) => SERIES[i].n + " " + c.label), minC:`${mt.minC.toFixed(2)} ${SERIES[mt.minCi].n}`, under3:mt.under,
