@@ -216,8 +216,8 @@ pair sits side by side at the right edge.
   excluded.
 - **House.** The most native set: ReCal's three zone hues, the warn amber, and two inks. Two of
   the six are grey, and terracotta against green fails deuteranopia (2.6).
-- **Okabe–Ito.** The published color-blind-safe set, and among the fixed sets that hold contrast on dark, the best balance of normal and deutan
-  separation among the fixed sets. Its orange is 2.0:1 on the light ground. Its yellow can't
+- **Okabe–Ito.** The published color-blind-safe set. Of the fixed sets that hold contrast on dark,
+  it has the best balance of normal and deutan separation. Its orange is 2.0:1 on the light ground. Its yellow can't
   live on light at all, so Poppins changes color between themes.
 - **Bklit Primary + one.** Bklit's five, with Bklit's own emerald as a sixth. Its hues are the
   most separated, but the yellow vanishes on light (1.4) and the purple on dark (2.5).
