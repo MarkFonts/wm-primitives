@@ -253,3 +253,47 @@ color token is (sRGB, then OKLCH). This is the first time the system gains categ
       readout carries the reading.
 - [ ] A people test of the simulation. Machado's matrices are the standard, but a simulation is
       not a reader.
+
+## Round 3: twelve (2026-12-06)
+
+**Status: drawn for Mark to judge.** The page is
+[`docs/system/pages/timeline-12.html`](docs/system/pages/timeline-12.html). Rounds 1 and 2 are frozen.
+
+Mark asked for the top twelve, with "Violet to blush" and "Blue to mint" alternating, 1px lines, no
+glow, and no faded ends.
+
+- **Data:** the top twelve of the 2026-08-12 snapshot, in final-rank order. Roboto, Open Sans,
+  Google Sans, Noto Sans JP, Inter, Montserrat, Poppins, Lato, Material Icons, Roboto Condensed,
+  Arimo, Roboto Mono. The end labels and the pin table follow the same order.
+- **Color:** one fixed palette. #1 takes violet step 1, #2 blue step 1, #3 violet step 2, and so
+  on. Each ramp's six steps are round 2's picks for the theme, best contrast first.
+
+  | theme | violet (ranks 1, 3, 5, 7, 9, 11) | blue (ranks 2, 4, 6, 8, 10, 12) |
+  |---|---|---|
+  | dark | #FCEAE6, #F0A58F, #EA7369, #EB548C, #DB4CB2, #AF4BCE | #C7F9EE, #6DF0D2, #1DE4BD, #1AC9E6, #19AADE, #176BA0 |
+  | light | #29066B, #7D3AC1, #AF4BCE, #DB4CB2, #EB548C, #EA7369 | #142459, #176BA0, #19AADE, #1AC9E6, #1CD7D2, #1DE4BD |
+
+- **Measured** (the line under the chart reports the theme on screen):
+  - Dark: the weakest contrast is 3.3:1 (Roboto Mono). The closest pair is 5.9 (Noto Sans JP
+    vs. Montserrat). Under deuteranopia the closest is **1.9** (Roboto vs. Open Sans): the two
+    palest steps both read as near-white.
+  - Light: the weakest contrast is **1.5:1** (Roboto Mono), and **5 of 12** steps are under 3:1, all
+    blue-ramp mints plus the last violet step. The closest pair is 5.5 (Roboto Condensed vs.
+    Roboto Mono). Under deuteranopia the closest is 3.4 (Roboto vs. Open Sans).
+- **Rollover:** Acid HDR (the default), Acid, or Ink, with a rollover weight of 2, 3, or 4px
+  (3px by default). Every other line stays 1px.
+  - The rolled-over line and its end label take `--signal-ink`. Its dot and the date pill take
+    `--signal`.
+  - In dark, under `@media (dynamic-range: high)`, an HTML overlay sits over the plot. Its
+    background is the wordmark repo's acid PQ swatch (`assets/about-ring/hdr-acid-dark-500.avif`,
+    BT.2100 PQ, 16×16, inlined), with `dynamic-range-limit: no-limit`. A `mask-image` of just that
+    line, at the same geometry, shapes it.
+  - The overlay is shown with `visibility` only, with no opacity, transform, or filter above it.
+    Dimming sits on the SVG groups.
+  - Light mode, the Vision simulation, and SDR screens see only the SVG line in `--signal-ink`.
+  - The end label is not lifted: 13px text is mostly antialiased edge.
+  - **The lift itself is unverified here.** Headless Chrome never matches `dynamic-range: high`, and no
+    screenshot carries PQ. What was checked: the overlay box equals the SVG box, a forced magenta
+    overlay covers the acid line exactly, and it has no opacity, transform, or filter ancestors.
+- **Pinned lines** keep their palette color. Focus is the pins plus the rolled-over line; the rest
+  dim to 0.3.

@@ -867,6 +867,11 @@ WIP = [
      "labels, the readout, and the pin table, each measured in the page for contrast against the "
      "ground and its closest pair, normal and deutan. Checks for color vision, line weight, glow, "
      "and faded ends; the crosshair, date pill, dimming, reveal, and axis tween are new."),
+    ("system/pages/timeline-12.html", "A line through time, round 3: twelve",
+     "the top twelve families of August 2026 in one fixed palette: the violet and blue ramps "
+     "alternating down the final ranking, 1px lines, no glow, no faded ends. The rolled-over "
+     "line takes the house acid, lifted above SDR white in dark on HDR screens; the Vision "
+     "simulation sits under the chart, with the weakest contrast and closest pairs measured."),
 ]
 WIP_CSS = """
 .wip{max-width:72ch}
