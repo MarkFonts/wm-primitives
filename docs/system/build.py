@@ -855,6 +855,12 @@ WIP = [
      "frames and Morf's builds, each schema drawn twice on the same live clocks: Deck, Slate, "
      "Ruler, Strip, Cells, Overlay. Decided: one primitive; no stage click; Morf's stops evenly "
      "by beat. Undecided: the schema. TRANSPORT.md has the coverage and what none has had."),
+    ("system/pages/timeline.html", "A line through time",
+     "the time-series chart: several series traced through dated snapshots, read by pointer, "
+     "touch, or keys, pinned to compare, on six real Google Fonts families. Live toggles for "
+     "the open questions, each with its cost: how series are told apart (ink, markers, dashes, "
+     "or a proposed hue set), labels, data gaps, time spacing, the log range, the readout, and "
+     "the active series. TIMELINE.md has the recommendation and what none has had."),
 ]
 WIP_CSS = """
 .wip{max-width:72ch}

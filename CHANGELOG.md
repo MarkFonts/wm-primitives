@@ -12,6 +12,14 @@ Newest first.
 
 ---
 
+## 2026-12-06 -- a proposal page for the time-series chart
+
+**`docs/system/pages/timeline.html` and `TIMELINE.md`: the "timeline" Mark asked for, as a WIP page to decide from.** It is an interactive time-series line chart (not the transport, and not a chronology), modeled on his Google Fonts popularity chart and drawn on six real families from the same 13 snapshots: Google Sans, Noto Sans JP, Inter, Montserrat, Poppins, and Lato. Six is enough for every hard part: a log scale from #3 to #974, a series that only exists in the last two snapshots, two two-year holes in the record, and six end labels packed into ranks 3 to 8. Seven open questions are live toggles beside the chart, each printing what the chosen answer costs: Series (ink, markers, dashes, or a proposed `--series-*` hue set), Labels (leaders or a ranked list), Gaps (straight, dashed, or broken), Time (by date or even), Range (whole, fit, or a split log axis), Readout (a fixed slot or floating), and Active (ink or signal). The defaults are the recommendation: markers, leaders, dashed gaps, by date, split, slot, ink.
+
+It is keyboard-complete (one Tab stop; arrows between snapshots and series; Enter pins), touch never depends on hover, the hash carries the reading, the pins, and the options, and every number is also in a data table. Linked from *WIP primitives* and not in `SECTIONS`, like transport.html. The page inlines copies of six `src/` sheets because Pages serves `docs/` only, where a `../../src/` link 404s; TIMELINE.md lists that and the other laws it bends. Nothing in `src/` changes. `build.py` on main fails its non-ASCII assert without `--linked` (71 raw characters, the first a box-drawing dash); `docs/index.html` was rebuilt with `--linked`, which reproduces the committed file byte for byte apart from the new card.
+
+---
+
 ## 2026-11-27 -- the tests stop counting as visitors
 
 Every page the behaviour and render tests open is a real host build, and the hosts carry their
