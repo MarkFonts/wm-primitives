@@ -1,0 +1,869 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A line through time: the time-series chart</title>
+<!-- Standalone page, served by Pages in place and never assembled by build.py -- like
+     transport.html, a page to decide from (TIMELINE.md). It must render with no build and
+     no link outside docs/, because Pages serves docs/ and src/ is not under it. So the house
+     sheets it uses are COPIED in below, comments stripped, from src/color.css, src/type.css,
+     src/space.css, src/motion.css, src/grid.css and src/toggleGroup.css as of 71fc02d.
+     Nothing in those copies is edited; everything this page adds is in the second <style>.
+     The one face is Cal Sans from docs/fonts, font-display: block, so the text never
+     re-flows when the face arrives (it is same-origin and small; the block period is
+     the swap that does not happen). No icons are drawn, so the icon subset is not read.
+     The data is real: six families' rank and yearly views from 13 archived snapshots of
+     fonts.google.com/metadata/stats (the footnote on the page says where the gaps are). -->
+<style>
+@font-face{ font-family:"CalSansVF"; src:url("../../fonts/CalSansVF.ttf") format("truetype"); font-weight:400 700; font-style:normal; font-display:block; }
+</style>
+<style>
+/* ---- copied from src/ (see the header) ---- */
+/* src/color.css */
+@layer wm.color {
+  :root {
+    --l-ground: 16.84%;  --l-surface: 21.78%;  --l-surface-hi: 26.45%;  --l-ink: 93.10%;
+    --a-2: .62;  --a-3: .38;  --a-line: .14;
+    --bg:         #0f0f0f;  --bg:         oklch(var(--l-ground) 0 0);
+    --surface:    #1a1a1a;  --surface:    oklch(var(--l-surface) 0 0);
+    --surface-hi: #252525;  --surface-hi: oklch(var(--l-surface-hi) 0 0);
+    --text:       #e8e8e8;  --text:       oklch(var(--l-ink) 0 0);
+    --text-muted: rgba(232, 232, 232, .62);  --text-muted: oklch(from var(--text) l c h / var(--a-2));
+    --text-dim:   rgba(232, 232, 232, .38);  --text-dim:   oklch(from var(--text) l c h / var(--a-3));
+    --border:     rgba(232, 232, 232, .14);  --border:     oklch(from var(--text) l c h / var(--a-line));
+    --signal:     #eeff41;  --signal:     color(display-p3 0.9333 1 0.2549);
+    --signal-ink: #eeff41;  --signal-ink: color(display-p3 0.9333 1 0.2549);
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --l-ground: 96.66%;  --l-surface: 100%;  --l-surface-hi: 93.92%;  --l-ink: 20.02%;
+      --a-2: .66;  --a-3: .42;  --a-line: .16;
+      --bg: #f4f4f4;  --surface: #ffffff;  --surface-hi: #ebebeb;  --text: #161616;
+      --text-muted: rgba(22, 22, 22, .66);
+      --text-dim:   rgba(22, 22, 22, .42);
+      --border:     rgba(22, 22, 22, .16);
+      --bg:         oklch(var(--l-ground) 0 0);
+      --surface:    oklch(var(--l-surface) 0 0);
+      --surface-hi: oklch(var(--l-surface-hi) 0 0);
+      --text:       oklch(var(--l-ink) 0 0);
+      --text-muted: oklch(from var(--text) l c h / var(--a-2));
+      --text-dim:   oklch(from var(--text) l c h / var(--a-3));
+      --border:     oklch(from var(--text) l c h / var(--a-line));
+      --signal:     #96d500;  --signal:     color(display-p3 0.6240 0.8394 0);
+      --signal-ink: #557b00;  --signal-ink: color(display-p3 0.3556 0.4859 0);
+    }
+  }
+  :root[data-theme="dark"] {
+    --l-ground: 16.84%;  --l-surface: 21.78%;  --l-surface-hi: 26.45%;  --l-ink: 93.10%;
+    --a-2: .62;  --a-3: .38;  --a-line: .14;
+    --bg: #0f0f0f;  --surface: #1a1a1a;  --surface-hi: #252525;  --text: #e8e8e8;
+    --text-muted: rgba(232, 232, 232, .62);
+    --text-dim:   rgba(232, 232, 232, .38);
+    --border:     rgba(232, 232, 232, .14);
+    --bg:         oklch(var(--l-ground) 0 0);
+    --surface:    oklch(var(--l-surface) 0 0);
+    --surface-hi: oklch(var(--l-surface-hi) 0 0);
+    --text:       oklch(var(--l-ink) 0 0);
+    --text-muted: oklch(from var(--text) l c h / var(--a-2));
+    --text-dim:   oklch(from var(--text) l c h / var(--a-3));
+    --border:     oklch(from var(--text) l c h / var(--a-line));
+    --signal:     #eeff41;  --signal:     color(display-p3 0.9333 1 0.2549);
+    --signal-ink: #eeff41;  --signal-ink: color(display-p3 0.9333 1 0.2549);
+  }
+  :root[data-theme="light"] {
+    --l-ground: 96.66%;  --l-surface: 100%;  --l-surface-hi: 93.92%;  --l-ink: 20.02%;
+    --a-2: .66;  --a-3: .42;  --a-line: .16;
+    --bg: #f4f4f4;  --surface: #ffffff;  --surface-hi: #ebebeb;  --text: #161616;
+    --text-muted: rgba(22, 22, 22, .66);
+    --text-dim:   rgba(22, 22, 22, .42);
+    --border:     rgba(22, 22, 22, .16);
+    --bg:         oklch(var(--l-ground) 0 0);
+    --surface:    oklch(var(--l-surface) 0 0);
+    --surface-hi: oklch(var(--l-surface-hi) 0 0);
+    --text:       oklch(var(--l-ink) 0 0);
+    --text-muted: oklch(from var(--text) l c h / var(--a-2));
+    --text-dim:   oklch(from var(--text) l c h / var(--a-3));
+    --border:     oklch(from var(--text) l c h / var(--a-line));
+    --signal:     #96d500;  --signal:     color(display-p3 0.6240 0.8394 0);
+    --signal-ink: #557b00;  --signal-ink: color(display-p3 0.3556 0.4859 0);
+  }
+}
+/* src/type.css */
+@layer wm.type {
+  :root {
+    --type-micro-size: 0.5625rem;   --type-micro-lead: round(nearest, 1.3em, var(--bl));
+    --type-label-size: 0.75rem;     --type-label-lead: round(nearest, 1.25em, var(--bl));
+    --type-ui-size: 0.75rem;        --type-ui-lead: round(nearest, 1.25em, var(--bl));
+    --type-body-size: 1rem;         --type-body-lead: round(nearest, 1.5em, var(--bl));
+    --type-lede-size: 1.125rem;     --type-lede-lead: round(nearest, 1.5em, var(--bl));
+    --type-title-size: 1.625rem;    --type-title-lead: round(nearest, 1.15em, var(--bl));
+    --type-display-size: 2.8125rem; --type-display-lead: round(nearest, 1.12em, var(--bl));
+    --bl: 3px;
+    --poster-1: 3rem;    --poster-2: 4.25rem;  --poster-3: 6rem;
+    --poster-4: 8.5rem;  --poster-5: 12rem;
+    --ink-full: 1;  --ink-quiet: .62;  --ink-faint: .38;
+    --track-caps: .12em;
+    --text-rgb: 232, 232, 232;
+  }
+}
+.t-micro, .t-label, .t-ui, .t-body, .t-lede, .t-title, .t-display {
+  font-family: var(--ui-font, system-ui, sans-serif);
+  font-variation-settings: var(--ui-fvs, normal);
+}
+.t-micro, .t-label, .t-ui, .t-body, .t-lede, .t-title, .t-display { font-optical-sizing: auto; }
+.t-micro   { font-size: var(--type-micro-size);   line-height: var(--type-micro-lead); }
+.t-ui      { font-size: var(--type-ui-size);      line-height: var(--type-ui-lead); }
+.t-body    { font-size: var(--type-body-size);    line-height: var(--type-body-lead); }
+.t-lede    { font-size: var(--type-lede-size);    line-height: var(--type-lede-lead); }
+.t-title   { font-size: var(--type-title-size);   line-height: var(--type-title-lead); }
+.t-display { font-size: var(--type-display-size); line-height: var(--type-display-lead); }
+.t-label {
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-lead);
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+}
+.p1, .p2, .p3, .p4, .p5 {
+  font-family: var(--ui-font, system-ui, sans-serif);
+  font-variation-settings: var(--ui-fvs, normal);
+  font-optical-sizing: auto;
+}
+.p1 { font-size: var(--poster-1); line-height: 1.05; }
+.p2 { font-size: var(--poster-2); line-height: 1.02; }
+.p3 { font-size: var(--poster-3); line-height: 1.00; }
+.p4 { font-size: var(--poster-4); line-height: .98; }
+.p5 { font-size: var(--poster-5); line-height: .96; }
+.ink-full  { color: rgba(var(--text-rgb), var(--ink-full)); }
+.ink-quiet { color: rgba(var(--text-rgb), var(--ink-quiet)); }
+.ink-faint { color: rgba(var(--text-rgb), var(--ink-faint)); }
+.sig-rule {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .28em;
+}
+/* src/space.css */
+:root {
+  --hair: 1px;
+  --nudge: 2px;
+  --tick: 3px;
+  --spacing-01: 0.25rem;
+  --spacing-02: 0.375rem;
+  --spacing-03: 0.5rem;
+  --spacing-04: 0.75rem;
+  --spacing-05: 1rem;
+  --spacing-06: 1.5rem;
+  --spacing-07: 2rem;
+  --spacing-08: 3rem;
+  --spacing-09: 4rem;
+}
+/* src/motion.css */
+:root {
+  --dur-fast: 140ms;
+  --dur-med:  240ms;
+  --dur-layout: 300ms;
+  --dur-slow: 400ms;
+  --dur-hint: 3s;
+  --dur-confirm: 80ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@property --confirm-off {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+@keyframes wm-confirm {
+  0%   { --confirm-off: 1; }
+  50%  { --confirm-off: 0; }
+  100% { --confirm-off: 0; }
+}
+.wm-confirm {
+  animation: wm-confirm calc(2 * var(--dur-confirm, 80ms)) steps(1, end);
+}
+@media (prefers-reduced-motion: reduce) {
+  .wm-confirm { animation: none; }
+}
+/* src/grid.css */
+@layer wm.grid {
+  :root {
+    --grid-cols: 24;
+    --grid-gutter: 24px;
+    --grid-margin: clamp(20px, 5vw, 40px);
+    --bl: 3px;
+  }
+  @media (min-width: 681px)  { :root { --grid-margin: clamp(32px, 7vw, 112px); } }
+  @media (max-width: 1023px) { :root { --grid-cols: 12; } }
+  @media (max-width: 599px)  { :root { --grid-gutter: 12px; } }
+  .wm-grid, .wm-cols {
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: repeat(var(--grid-cols), minmax(0, 1fr));
+    column-gap: var(--grid-gutter);
+  }
+  .wm-grid { padding-inline: var(--grid-margin); }
+  :is(.wm-grid, .wm-cols) > * {
+    --span: initial; --start: initial; --span-md: initial; --start-md: initial;
+    min-width: 0;
+    grid-column: var(--start, auto) / span var(--span, 24);
+    --grid-col: calc((100cqw - (var(--grid-cols) - 1) * var(--grid-gutter)) / var(--grid-cols));
+  }
+  @media (max-width: 1023px) {
+    :is(.wm-grid, .wm-cols) > * { grid-column: var(--start-md, auto) / span var(--span-md, 12); }
+  }
+  .wm-card { padding: var(--grid-gutter) calc(var(--grid-col) + var(--grid-gutter)); }
+  .wm-grid > .wm-break { grid-column: 1 / -1; margin-inline: calc(-1 * var(--grid-margin)); padding-inline: var(--grid-margin); }
+  .wm-grid > .wm-break--left { grid-column: 1 / span var(--span, 24); margin-inline: calc(-1 * var(--grid-margin)) 0; padding-inline: var(--grid-margin) 0; }
+  .wm-grid > .wm-break--right { grid-column: span var(--span, 24) / -1; margin-inline: 0 calc(-1 * var(--grid-margin)); padding-inline: 0 var(--grid-margin); }
+  .wm-grid > :is(.wm-break, .wm-break--left, .wm-break--right):where([data-nosnap]) { padding-inline: 0; }
+  .wm-grid--bleed { --grid-margin: 0px; }
+  :is(.wm-grid--bleed .wm-grid, .wm-grid.wm-grid--bleed) > :not(:where([data-nosnap], [data-shot], img, video, picture, canvas, svg)) {
+    padding-inline-start: calc(var(--grid-gutter) * max(0, 2 - var(--start, 1)));
+    padding-inline-end: calc(var(--grid-gutter) * max(0, var(--start, 1) + var(--span, 24) - var(--grid-cols)));
+  }
+  @media (max-width: 1023px) {
+    .wm-grid > .wm-break--left { grid-column: 1 / span var(--span-md, 12); }
+    .wm-grid > .wm-break--right { grid-column: span var(--span-md, 12) / -1; }
+    :is(.wm-grid--bleed .wm-grid, .wm-grid.wm-grid--bleed) > :not(:where([data-nosnap], [data-shot], img, video, picture, canvas, svg)) {
+      padding-inline-start: calc(var(--grid-gutter) * max(0, 2 - var(--start-md, 1)));
+      padding-inline-end: calc(var(--grid-gutter) * max(0, var(--start-md, 1) + var(--span-md, 12) - var(--grid-cols)));
+    }
+  }
+  :root { --shot-mac-l: 112; --shot-mac-r: 112; --shot-mac-t: 76; --shot-mac-b: 148; }
+  [data-shot="mac"] { --shot-w: initial; --shot-scale: 1; }
+  picture[data-shot="mac"] { display: block; }
+  :is(img, video)[data-shot="mac"][style*="--shot-w"], picture[data-shot="mac"][style*="--shot-w"] > img {
+    --_shot-k: calc(100% / (var(--shot-w) - (var(--shot-mac-l) + var(--shot-mac-r)) * var(--shot-scale)));
+    display: block;
+    max-width: none;
+    height: auto;
+    width: calc(var(--_shot-k) * var(--shot-w));
+    margin: calc(var(--_shot-k) * var(--shot-mac-t) * var(--shot-scale) * -1)
+            calc(var(--_shot-k) * var(--shot-mac-r) * var(--shot-scale) * -1)
+            calc(var(--_shot-k) * var(--shot-mac-b) * var(--shot-scale) * -1)
+            calc(var(--_shot-k) * var(--shot-mac-l) * var(--shot-scale) * -1);
+  }
+  .wm-grid:has([data-shot="mac"]) { overflow-x: clip; }
+  .wm-baselines > * { --row-step: initial; }
+}
+.wm-lines {
+  --font-asc: 0.9; --font-desc: 0.245;
+  --lead-micro: var(--type-micro-lead, 12px); --lead-ui: var(--type-ui-lead, 15px);
+  --lead-body: var(--type-body-lead, 24px); --lead-lede: var(--type-lede-lead, 27px);
+  --lead-title: var(--type-title-lead, 30px); --lead-display: var(--type-display-lead, 51px);
+  --lh: var(--lead-body);
+}
+.wm-lines :where(p, li, h1, h2, h3, h4, h5, figcaption, .t-display, .t-title, .t-lede, .t-ui, .t-label, .t-micro, [data-line]):not(:where([data-nosnap], [data-nosnap] *)) {
+  line-height: var(--lh);
+  position: relative;
+  --snap: initial;
+  --asc: round(calc(var(--font-asc) * 1em), 1px);
+  --desc: round(calc(var(--font-desc) * 1em), 1px);
+  top: calc(mod(calc(var(--bl) - mod(calc(round(down, (var(--lh) - var(--asc) - var(--desc)) / 2, 1px) + var(--asc)), var(--bl))), var(--bl)) + var(--snap, 0px));
+}
+.wm-lines .t-lede:not(:where([data-nosnap], [data-nosnap] *)) { --lh: var(--lead-lede); }
+.wm-lines .t-title:not(:where([data-nosnap], [data-nosnap] *)) { --lh: var(--lead-title); }
+.wm-lines :is(.t-ui, .t-label):not(:where([data-nosnap], [data-nosnap] *)) { --lh: var(--lead-ui); }
+.wm-lines .t-micro:not(:where([data-nosnap], [data-nosnap] *)) { --lh: var(--lead-micro); }
+.wm-lines .t-display:not(:where([data-nosnap], [data-nosnap] *)) { --lh: var(--lead-display); }
+/* src/toggleGroup.css */
+.ui-seg {
+  display: inline-flex;
+  gap: var(--hair, 1px);
+  padding: var(--nudge, 2px);
+  background: var(--bg);
+  border: 1px solid var(--muted, rgba(255, 255, 255, .42));
+  border-radius: 999px;
+  corner-shape: superellipse(var(--corner-k, 1.2));
+}
+.ui-seg > button {
+  font-family: var(--ui-font, inherit);
+  font-size: var(--type-micro-size, 0.5625rem);
+  line-height: var(--type-micro-lead, 12px);
+  letter-spacing: 0;
+  color: var(--muted, rgba(255, 255, 255, .42));
+  background: none;
+  border: none;
+  border-radius: 999px;
+  corner-shape: superellipse(var(--corner-k, 1.2));
+  padding: var(--nudge, 2px) var(--spacing-02, 6px);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--dur-fast, 140ms), color var(--dur-fast, 140ms);
+}
+.ui-seg > button:focus-visible { outline: 2px solid var(--signal-ink, var(--accent, currentColor)); outline-offset: -2px; }
+.ui-seg > button:hover:not(.active) { color: var(--ink, #fff); }
+.ui-seg > button:active { background: var(--muted, rgba(255, 255, 255, .42)); }
+.ui-seg > button.active {
+  background: var(--ink, #fff);
+  color: var(--bg);
+}
+</style>
+<style>
+/* ---- this page ---- */
+:root{
+  --ui-font:"CalSansVF",system-ui,sans-serif; --ui-fvs:"GEOM" 25;
+  --text-rgb:232,232,232; --ink:var(--text); --muted:var(--text-dim); --radius:6px;
+}
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){ --text-rgb:22,22,22; } }
+:root[data-theme="light"]{ --text-rgb:22,22,22; }
+:root[data-theme="dark"]{ color-scheme:dark; } :root[data-theme="light"]{ color-scheme:light; }
+
+/* PROPOSED, not in color.css: a categorical set for the one place the system may need it.
+   Same lightness and chroma for every hue, so no series outranks another; one L per theme,
+   read against that theme's ground. Drawn only when Series = Hues. TIMELINE.md, "Hues". */
+:root{
+  --series-l:78%; --series-c:.13;
+  --series-1:oklch(var(--series-l) var(--series-c) 250); --series-2:oklch(var(--series-l) var(--series-c) 30);
+  --series-3:oklch(var(--series-l) var(--series-c) 165); --series-4:oklch(var(--series-l) var(--series-c) 330);
+  --series-5:oklch(var(--series-l) var(--series-c) 290); --series-6:oklch(var(--series-l) var(--series-c) 75);
+}
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){ --series-l:52%; --series-c:.15; } }
+:root[data-theme="light"]{ --series-l:52%; --series-c:.15; }
+
+*,*::before,*::after{ box-sizing:border-box; }
+html,body{ margin:0; background:var(--bg); color:var(--text); }
+body{ font-family:var(--ui-font); font-variation-settings:var(--ui-fvs); font-optical-sizing:auto; font-size:var(--type-body-size); line-height:var(--type-body-lead); }
+button{ font:inherit; color:inherit; }
+:focus-visible{ outline:2px solid var(--signal-ink); outline-offset:2px; }
+.tnum{ font-variant-numeric:tabular-nums; }
+p,h1,h2,h3,dl,dd,table{ margin:0; }
+code{ font-family:ui-monospace,Menlo,monospace; font-size:.92em; }
+
+main.wm-grid{ padding-block:var(--spacing-08) var(--spacing-09); row-gap:var(--spacing-06); }
+.head{ --span:16; }
+.head .t-label{ color:var(--text-dim); display:block; margin-bottom:var(--spacing-04); }
+.head h1{ font-weight:400; margin-bottom:var(--spacing-04); }
+.head .lede{ color:var(--text-muted); max-width:40em; }
+.head .lede b{ color:var(--text); font-weight:400; }
+.theme{ --span:8; display:flex; justify-content:flex-end; align-items:flex-start; }
+
+.laws{ --span:16; border:1px solid var(--border); border-radius:var(--radius); padding:var(--spacing-04) var(--spacing-05) var(--spacing-05); }
+.laws h2{ font-weight:400; color:var(--text-dim); margin-bottom:var(--spacing-04); }
+.laws dl{ display:grid; grid-template-columns:9em 1fr; gap:var(--spacing-02) var(--spacing-05); color:var(--text-muted); }
+.laws dt{ color:var(--text); }
+.laws dd{ margin:0; }
+
+.chart-col{ --span:16; min-width:0; align-self:start; }
+.side-col{ --span:8; min-width:0; display:flex; flex-direction:column; gap:var(--spacing-06); }
+.chart-head{ display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--spacing-03) var(--spacing-05); margin-bottom:var(--spacing-04); }
+.chart-head h2{ font-weight:400; }
+
+/* the readout slot: two body lines, always, so a reading never moves the plot */
+.slot{ height:calc(2 * var(--type-body-lead)); margin-bottom:var(--spacing-04); display:flex; flex-wrap:wrap; align-content:flex-start; column-gap:var(--spacing-04); overflow:hidden; }
+.slot .who{ color:var(--text); display:inline-flex; align-items:center; gap:var(--spacing-02); }
+.slot .q{ color:var(--text-muted); }
+.slot .rest{ color:var(--text-dim); }
+.slot[hidden]{ display:none; }
+
+.frame{ position:relative; border-radius:var(--radius); touch-action:pan-y; cursor:crosshair; }
+.frame:focus-visible{ outline-offset:4px; }
+.frame svg{ display:block; width:100%; overflow:visible; }
+svg text{ font-family:var(--ui-font); font-variation-settings:var(--ui-fvs); font-variant-numeric:tabular-nums; }
+.ax{ font-size:var(--type-micro-size); fill:var(--text-muted); }
+.ax-cap{ font-size:var(--type-micro-size); fill:var(--text-dim); letter-spacing:var(--track-caps); text-transform:uppercase; }
+.gl{ stroke:var(--border); stroke-width:1; shape-rendering:crispEdges; }
+.band{ fill:var(--surface-hi); }
+.band-t{ font-size:var(--type-micro-size); fill:var(--text-dim); }
+.cursor{ stroke:var(--text-dim); stroke-width:1; shape-rendering:crispEdges; }
+.ln{ fill:none; stroke-width:2; stroke-linejoin:round; stroke-linecap:round; transition:stroke-width var(--dur-fast) var(--ease), stroke var(--dur-fast) var(--ease); }
+.lab{ font-size:var(--type-ui-size); fill:var(--text); }
+.lab.dim{ fill:var(--text-dim); }
+.lab-v{ font-size:var(--type-ui-size); fill:var(--text-muted); }
+.lead{ fill:none; stroke:var(--text-dim); stroke-width:1; }
+.hit{ fill:none; stroke:transparent; stroke-width:20; pointer-events:stroke; }
+
+.tip{ position:absolute; pointer-events:none; background:var(--surface-hi); border:1px solid var(--border); border-radius:var(--radius); padding:var(--spacing-02) var(--spacing-03); white-space:nowrap; z-index:1; }
+.tip b{ display:block; font-weight:400; color:var(--text); }
+.tip span{ display:block; color:var(--text-muted); }
+.tip[hidden]{ display:none; }
+
+.foot{ color:var(--text-dim); margin-top:var(--spacing-04); max-width:60em; }
+
+/* the pin list: a real table, a real button per family, 44px as padding */
+.pins{ width:100%; border-collapse:collapse; }
+.pins caption{ text-align:left; color:var(--text-dim); padding-bottom:var(--spacing-03); }
+.pins th,.pins td{ padding:0; text-align:left; font-weight:400; }
+.pins thead th{ color:var(--text-dim); padding-bottom:var(--spacing-02); border-bottom:1px solid var(--border); }
+.pins .num{ text-align:right; padding-left:var(--spacing-04); color:var(--text-muted); white-space:nowrap; }
+.pins tbody tr{ border-bottom:1px solid var(--border); }
+.pin{ display:flex; align-items:center; gap:var(--spacing-03); width:100%; min-height:44px; padding:0; background:none; border:0; text-align:left; cursor:pointer; color:var(--text-muted); transition:color var(--dur-fast) var(--ease); }
+.pin:hover{ color:var(--text); }
+.pin[aria-pressed="true"]{ color:var(--text); }
+.pin .mark{ flex:none; width:24px; height:12px; }
+.pin .state{ margin-left:auto; color:var(--text-dim); }
+.pins tr.hot .pin{ color:var(--text); }
+
+/* options: one row per question, the toggle-group, and the cost of what is chosen */
+.opts{ display:flex; flex-direction:column; gap:var(--spacing-05); }
+.opts h2{ font-weight:400; color:var(--text-dim); }
+.opt{ display:grid; gap:var(--spacing-02); }
+.opt .row{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--spacing-03); }
+.opt .cost{ color:var(--text-muted); }
+.opt .cost b{ color:var(--text); font-weight:400; }
+/* 44px as a target, not as a look: the house segment stays its size and a transparent
+   ::before carries the hit area (TIMELINE.md, "bent"). */
+.ui-seg{ position:relative; }
+.ui-seg > button{ position:relative; }
+.ui-seg > button::before{ content:""; position:absolute; inset:-14px 0; }
+
+.data{ --span:16; }
+.data summary{ cursor:pointer; color:var(--text-muted); min-height:44px; display:flex; align-items:center; }
+.data summary:hover{ color:var(--text); }
+.scroll-x{ overflow-x:auto; margin-top:var(--spacing-03); }
+.full{ border-collapse:collapse; min-width:36em; }
+.full th,.full td{ padding:var(--spacing-01) var(--spacing-04) var(--spacing-01) 0; text-align:right; font-weight:400; white-space:nowrap; border-bottom:1px solid var(--border); }
+.full th[scope="row"],.full thead th:first-child{ text-align:left; color:var(--text-muted); }
+.full thead th{ color:var(--text-dim); }
+
+@media (max-width:1023px){
+  .head,.theme,.laws,.chart-col,.side-col,.data{ --span-md:12; }
+  .theme{ justify-content:flex-start; order:-1; }
+}
+@media (max-width:599px){ .laws dl{ grid-template-columns:1fr; } .laws dd{ margin-bottom:var(--spacing-03); } }
+@media (prefers-reduced-motion: reduce){ *{ transition:none !important; animation:none !important; } }
+</style>
+</head>
+<body>
+<main class="wm-grid">
+
+<header class="head">
+  <span class="t-label">WIP primitives · pages to decide from</span>
+  <h1 class="t-title">A line through time</h1>
+  <p class="lede t-lede">A candidate primitive: <b>the time-series chart</b>, several series traced through dated snapshots, read by pointer, touch, or keyboard, and pinned to compare. Six real Google Fonts families are enough to show every problem it has: a scale from 3 to 974, a series that arrives in the last two snapshots, two long holes in the record, and six labels that want the same 50 pixels. Each open question is a row of toggles beside the chart, with what the chosen answer costs.</p>
+</header>
+
+<div class="theme">
+  <div class="ui-seg" role="group" aria-label="Theme" data-opt="theme">
+    <button type="button" data-v="auto">Auto</button><button type="button" data-v="light">Light</button><button type="button" data-v="dark">Dark</button>
+  </div>
+</div>
+
+
+<section class="chart-col" aria-labelledby="chart-h">
+  <div class="chart-head">
+    <h2 id="chart-h" class="t-lede">Six families on Google Fonts, 2020–2026</h2>
+    <div class="ui-seg" role="group" aria-label="Measure" data-opt="m">
+      <button type="button" data-v="rank">Rank</button><button type="button" data-v="views">Views per year</button>
+    </div>
+  </div>
+  <div class="slot t-body tnum" id="slot" aria-live="polite"></div>
+  <div class="frame" id="frame" tabindex="0" role="group" aria-roledescription="chart" aria-label="Six families over 13 snapshots. Arrow keys move between snapshots and series, Enter pins." aria-describedby="slot">
+    <svg id="svg" aria-hidden="true"></svg>
+    <div class="tip t-ui tnum" id="tip" hidden></div>
+  </div>
+  <p class="foot t-ui">Source: archived copies of fonts.google.com/metadata/stats on the Wayback Machine, February 2020 to August 2026. There are no usable captures between March 2020 and July 2022, or between April 2023 and July 2025. Each point is the family’s font views over the trailing 12 months; rank is among all families in that snapshot. The vertical axis is logarithmic.</p>
+</section>
+
+<aside class="side-col">
+  <table class="pins t-ui tnum" id="pins">
+    <caption class="t-label">Pin to compare</caption>
+    <thead><tr><th scope="col" class="t-label">Family</th><th scope="col" class="num t-label" id="pins-a">Feb 2020</th><th scope="col" class="num t-label" id="pins-b">Aug 2026</th></tr></thead>
+    <tbody></tbody>
+  </table>
+
+  <section class="opts" aria-labelledby="opts-h">
+    <h2 id="opts-h" class="t-label">Undecided</h2>
+    <div class="opt"><div class="row"><span class="t-ui">Series</span>
+      <div class="ui-seg" role="group" aria-label="Series" data-opt="series"><button type="button" data-v="ink">Ink</button><button type="button" data-v="markers">Markers</button><button type="button" data-v="dashes">Dashes</button><button type="button" data-v="hues">Hues</button></div></div>
+      <p class="cost t-ui" data-cost="series"></p></div>
+    <div class="opt"><div class="row"><span class="t-ui">Labels</span>
+      <div class="ui-seg" role="group" aria-label="Labels" data-opt="labels"><button type="button" data-v="leaders">Leaders</button><button type="button" data-v="list">Ranked list</button></div></div>
+      <p class="cost t-ui" data-cost="labels"></p></div>
+    <div class="opt"><div class="row"><span class="t-ui">Gaps</span>
+      <div class="ui-seg" role="group" aria-label="Gaps" data-opt="gaps"><button type="button" data-v="straight">Straight</button><button type="button" data-v="dashed">Dashed</button><button type="button" data-v="broken">Broken</button></div></div>
+      <p class="cost t-ui" data-cost="gaps"></p></div>
+    <div class="opt"><div class="row"><span class="t-ui">Time</span>
+      <div class="ui-seg" role="group" aria-label="Time" data-opt="time"><button type="button" data-v="date">By date</button><button type="button" data-v="even">Even</button></div></div>
+      <p class="cost t-ui" data-cost="time"></p></div>
+    <div class="opt"><div class="row"><span class="t-ui">Range</span>
+      <div class="ui-seg" role="group" aria-label="Range" data-opt="range"><button type="button" data-v="whole">Whole</button><button type="button" data-v="fit">Fit</button><button type="button" data-v="split">Split</button></div></div>
+      <p class="cost t-ui" data-cost="range"></p></div>
+    <div class="opt"><div class="row"><span class="t-ui">Readout</span>
+      <div class="ui-seg" role="group" aria-label="Readout" data-opt="readout"><button type="button" data-v="slot">Slot</button><button type="button" data-v="float">Floating</button></div></div>
+      <p class="cost t-ui" data-cost="readout"></p></div>
+    <div class="opt"><div class="row"><span class="t-ui">Active</span>
+      <div class="ui-seg" role="group" aria-label="Active series" data-opt="active"><button type="button" data-v="ink">Ink</button><button type="button" data-v="signal">Signal</button></div></div>
+      <p class="cost t-ui" data-cost="active"></p></div>
+  </section>
+</aside>
+
+<details class="data">
+  <summary class="t-ui">The data as a table</summary>
+  <div class="scroll-x"><table class="full t-ui tnum" id="full"></table></div>
+</details>
+
+<section class="laws" aria-labelledby="laws-h">
+  <h2 id="laws-h" class="t-label">What every option obeys</h2>
+  <dl class="t-ui">
+    <dt>tokens only</dt><dd>Ground, ink, hairline, and the three inks from color.css; no color is written on this page except the proposed series set, and that is drawn only when Series = Hues.</dd>
+    <dt>type</dt><dd>Seven roles from type.css. Axis ticks are micro, labels and readings are ui, the readout's name is body. Every figure is tabular.</dd>
+    <dt>one reading</dt><dd>One point is current at a time. Its reading has one home (the slot, or the floating tip), and the URL hash carries it with the pins and the options.</dd>
+    <dt>keys</dt><dd>The chart is one Tab stop. ←/→ move between snapshots, ↑/↓ between series at that snapshot, Home/End jump to the ends, Enter or Space pins, Escape lets go. The ring is never removed.</dd>
+    <dt>touch</dt><dd>Nothing depends on hover. A tap reads the nearest point and pins its series; the table pins too.</dd>
+    <dt>pins</dt><dd>With nothing pinned, all six read alike. Pin one or more and the rest recede to the faint ink.</dd>
+    <dt>no acid</dt><dd><code>--signal</code> is spent only by the focus ring, unless Active = Signal is chosen to be judged.</dd>
+    <dt>the table</dt><dd>Every number in the chart is also in a table under it, for a screen reader and for anyone who would rather read.</dd>
+  </dl>
+</section>
+
+</main>
+
+<script>
+(function(){
+  'use strict';
+  // ---- the data: real, from the snapshots named in the footnote. null = not in that snapshot.
+  const DATES = ["2020-02-21","2020-03-16","2022-07-01","2022-09-02","2022-10-24","2022-11-18","2023-04-23","2025-07-01","2025-09-04","2025-11-03","2025-12-09","2026-03-14","2026-08-12"];
+  const SERIES = [
+    { n:"Google Sans", r:[null,null,null,null,null,null,null,null,null,null,null,3,3],
+      v:[null,null,null,null,null,null,null,null,null,null,null,1781617980998,1539749127850] },
+    { n:"Noto Sans JP", r:[30,27,3,3,3,3,3,3,3,3,3,4,4],
+      v:[25126920793,27167127224,862065857174,877856352987,888803178004,892201153145,883619325915,782138604143,783116465205,784290624080,784893887223,874026911047,720023168668] },
+    { n:"Inter", r:[null,974,19,19,15,14,14,6,6,5,5,6,5],
+      v:[null,2951499,68857995513,79303768552,88826863412,94234143509,129786894524,431072008656,464956124154,498679484824,522519445268,587945942222,709700065619] },
+    { n:"Montserrat", r:[4,4,5,5,5,5,4,4,4,4,4,5,6],
+      v:[326387847568,333661100516,499967934530,504309798915,507649307949,508658884388,510513395665,545416028213,561268566545,586220452087,600207717958,628577598924,638710868348] },
+    { n:"Poppins", r:[12,12,8,6,6,6,6,5,5,6,6,7,7],
+      v:[92523871131,95507600910,249493381577,269994476649,289464544267,300459145746,353959843919,459834420180,465073784097,470246455447,474424209065,488563485375,510252634344] },
+    { n:"Lato", r:[3,3,4,4,4,4,5,7,7,7,7,8,8],
+      v:[485125091419,488811411276,553389879645,547514270377,536204380641,531123890187,495608128099,418512639643,418526583896,421316022334,424518775098,427444609958,415271068543] },
+  ];
+  const T = DATES.map(d => Date.parse(d + "T00:00:00Z")), N = T.length;
+  const GAP = 183 * 864e5;                       // a step longer than half a year is a hole in the record
+  const isGap = k => T[k + 1] - T[k] > GAP;      // between snapshot k and k+1
+
+  // ---- the options; defaults are TIMELINE.md's recommendation
+  const DEF = { m:"rank", series:"markers", labels:"leaders", gaps:"dashed", time:"date", range:"split", readout:"slot", active:"ink", theme:"auto" };
+  const S = Object.assign({}, DEF);
+  let pins = new Set(), cur = null, hot = -1;    // cur = { s, k }
+
+  const COST = {
+    series:{
+      ink:"<b>Ink.</b> Identity is carried by the labels alone. Free of any new token, and where Inter crosses Poppins and Montserrat in 2025 the reader has to follow a line by eye.",
+      markers:"<b>Markers.</b> A shape per series at every snapshot, the same shape in its label and in the table. Survives greyscale, print, and color blindness; six shapes is about the limit before two read alike at 7px.",
+      dashes:"<b>Dashes.</b> A dash pattern per series. No markers to crowd a cluster, but short spans (Google Sans has one) never show their pattern, and a dashed series cannot also use dashes to mean a gap.",
+      hues:"<b>Hues.</b> The proposed <code>--series-1…8</code>: one lightness and chroma, eight hues, per theme. The clearest at a glance, and the only option that adds tokens to the system."
+    },
+    labels:{
+      leaders:"<b>Leaders.</b> Each name at its line’s end, spread to a 15px step with a hairline back to the point. Honest about position; at ranks 3 to 8 the leaders fan out and need the right margin.",
+      list:"<b>Ranked list.</b> The names set as a list in end order, value first, on the ui leading. Typographically calm and never collides; the tie to each line is the marker, dash, or hue, so with Ink it says nothing about which line is which."
+    },
+    gaps:{
+      straight:"<b>Straight.</b> The line runs across the holes as if the record were continuous. Only the footnote says otherwise; this is the original chart’s choice.",
+      dashed:"<b>Dashed.</b> The spans across a hole are dotted: the change is real, the path between is unknown. Costs nothing, reads at once, but clashes with Series = Dashes.",
+      broken:"<b>Broken.</b> The pen lifts and the holes are shaded bands marked no data. The most honest, and the chart turns into three islands, so a series’ slope across a gap has to be inferred."
+    },
+    time:{
+      date:"<b>By date.</b> True distances: the two holes are two years wide each, and the dense 2022 and 2025 runs are crowded. Recommended here, where when matters.",
+      even:"<b>Even.</b> Every snapshot one step, Morf’s rule. Readable spacing, and it hides that two steps are two years each; the axis marks them with a break."
+    },
+    range:{
+      whole:"<b>Whole.</b> #1 to #1000 (or 1M to 10T): comparable between charts, and ranks 3 to 8 share a sliver at the top.",
+      fit:"<b>Fit.</b> The axis spans what the series reach. Here it buys almost nothing, because Inter’s #974 sets the floor, and two charts are no longer comparable by eye.",
+      split:"<b>Split.</b> Two log scales on one axis: #1 to #30 (or 10B and up) gets three quarters of the height, the rest the last quarter, with a break drawn on the axis. Ranks 3 to 8 finally get room; a slope that crosses the break is not comparable to one that does not."
+    },
+    readout:{
+      slot:"<b>Slot.</b> A fixed two-line home above the plot, kin to the transport’s readouts. Never covers a line and works the same for touch and keys; the eye travels from point to slot.",
+      float:"<b>Floating.</b> The reading sits beside the point. Nearest to the eye, and it covers the neighbors it is being compared with, and under a thumb it lands under the thumb."
+    },
+    active:{
+      ink:"<b>Ink.</b> The current series thickens in full ink. Nothing spent.",
+      signal:"<b>Signal.</b> The current series takes <code>--signal-ink</code>. Unmistakable, and the acid is now on a chart line on every page that has one, beside whatever else wears it."
+    }
+  };
+
+  const $ = s => document.querySelector(s), svg = $("#svg"), frame = $("#frame"), slot = $("#slot"), tip = $("#tip");
+  const NS = "http://www.w3.org/2000/svg";
+  const fmtV = v => { const u = v >= 1e12 ? ["T",1e12] : v >= 1e9 ? ["B",1e9] : ["M",1e6]; return (v / u[1]).toPrecision(3) + u[0]; };
+  const fmtT = v => { const u = v >= 1e12 ? ["T",1e12] : v >= 1e9 ? ["B",1e9] : ["M",1e6]; return String(+(v / u[1]).toPrecision(3)) + u[0]; };
+  const fmtD = (k, day) => new Date(T[k]).toLocaleDateString("en-US", day ? { month:"short", day:"numeric", year:"numeric", timeZone:"UTC" } : { month:"short", year:"numeric", timeZone:"UTC" });
+  const val = (s, k) => SERIES[s][S.m === "rank" ? "r" : "v"][k];
+  const first = s => SERIES[s].r.findIndex(x => x != null);
+  const reads = (s, k) => S.m === "rank" ? "#" + SERIES[s].r[k] : fmtV(SERIES[s].v[k]);
+
+  // ---- marks: shape, dash, hue per series slot (stable: the slot is the family, not the pin)
+  const DASH = ["", "8 4", "2 3", "10 3 2 3", "5 5", "1 4"];
+  function shape(i, x, y, r, cls){
+    const h = r * 1.15;
+    switch(i){
+      case 0: return `<circle class="${cls}" cx="${x}" cy="${y}" r="${r}"/>`;
+      case 1: return `<rect class="${cls}" x="${x - r * .85}" y="${y - r * .85}" width="${r * 1.7}" height="${r * 1.7}"/>`;
+      case 2: return `<path class="${cls}" d="M${x} ${y - h}L${x + h} ${y}L${x} ${y + h}L${x - h} ${y}Z"/>`;
+      case 3: return `<path class="${cls}" d="M${x} ${y - h}L${x + h} ${y + h * .8}L${x - h} ${y + h * .8}Z"/>`;
+      case 4: return `<path class="${cls}" d="M${x} ${y + h}L${x + h} ${y - h * .8}L${x - h} ${y - h * .8}Z"/>`;
+      default: return `<circle class="${cls} hollow" cx="${x}" cy="${y}" r="${r * .85}"/>`;
+    }
+  }
+  const inkOf = (i, dim, active) => active && S.active === "signal" ? "var(--signal-ink)" : dim ? "var(--text-dim)" : S.series === "hues" ? `var(--series-${i + 1})` : "var(--text)";
+  // a 24x12 sample of a series' mark, for the table, the list and the slot
+  function sample(i, dim){
+    const c = inkOf(i, dim, false), d = S.series === "dashes" ? DASH[i] : "";
+    let s = `<svg class="mark" viewBox="0 0 24 12" width="24" height="12" aria-hidden="true"><path d="M1 6H23" fill="none" stroke="${c}" stroke-width="2" stroke-dasharray="${d}"/>`;
+    if(S.series === "markers") s += shape(i, 12, 6, 3.5, "mk").replace('class="mk', `fill="${c}" stroke="var(--bg)" stroke-width="1.5" class="mk`).replace('class="mk hollow"', `class="mk hollow" fill="var(--bg)" stroke="${c}"`);
+    return s + "</svg>";
+  }
+
+  // ---- geometry
+  let G = null, labW = 80;
+  function measure(){
+    const t = document.createElementNS(NS, "text"); t.setAttribute("class", "lab"); svg.appendChild(t);
+    labW = Math.max(...SERIES.map(s => { t.textContent = s.n; return t.getComputedTextLength(); })); t.remove();
+  }
+  function geometry(){
+    const W = Math.round(svg.parentNode.clientWidth) || 600;
+    const right = Math.ceil(labW + (S.labels === "list" ? 84 : 30));
+    const m = { l:36, r:right, t:12, b:30 };
+    const ph = W < 600 ? 300 : Math.min(480, Math.max(360, Math.round(W * .5 / 24) * 24));
+    const pw = Math.max(120, W - m.l - m.r);
+    const x = k => S.time === "date" ? m.l + (T[k] - T[0]) / (T[N - 1] - T[0]) * pw : m.l + k / (N - 1) * pw;
+    let lo, hi, ticks;
+    const all = []; SERIES.forEach((_, s) => { for(let k = 0; k < N; k++){ const v = val(s, k); if(v != null) all.push(v); } });
+    const mn = Math.min(...all), mx = Math.max(...all);
+    if(S.m === "rank"){
+      if(S.range === "whole"){ lo = 1; hi = 1000; } else { lo = mn / 1.25; hi = mx * 1.25; }
+      ticks = [1,2,3,5,10,20,30,50,100,200,300,500,1000];
+    } else {
+      if(S.range === "whole"){ lo = 1e6; hi = 1e13; } else { lo = mn / 1.6; hi = mx * 1.6; }
+      ticks = [1e6,3e6,1e7,3e7,1e8,3e8,1e9,3e9,1e10,3e10,1e11,3e11,1e12,3e12,1e13];
+    }
+    // distance from the top in log units: rank grows downward, views grow upward
+    const D = Math.log(hi / lo), d = S.m === "rank" ? v => Math.log(v / lo) : v => Math.log(hi / v);
+    const B = S.m === "rank" ? 30 : 1e10, dB = d(B), F = .75;   // Split: the top three quarters hold the cluster
+    const split = S.range === "split" && dB > 0 && dB < D;
+    const y = v => { const t = d(v); return m.t + ph * (split ? (t <= dB ? F * t / dB : F + (1 - F) * (t - dB) / (D - dB)) : t / D); };
+    // keep ticks inside the domain, then thin them to one per 18px
+    let kept = [], lastY = -1e9;
+    ticks.filter(v => v >= lo * .999 && v <= hi * 1.001).forEach(v => { const yy = y(v); if(Math.abs(yy - lastY) >= 18){ kept.push(v); lastY = yy; } });
+    return { W, H: m.t + ph + m.b, m, ph, pw, x, y, ticks: kept, brk: split ? y(B) : null };
+  }
+
+  // ---- labels at the right edge: spread to a 15px step, clamped to the plot
+  function spread(items, top, bot, step){
+    items.sort((a, b) => a.y0 - b.y0);
+    items.forEach((it, i) => { it.y = Math.max(it.y0, i ? items[i - 1].y + step : top); });
+    const over = items.length ? items[items.length - 1].y - bot : 0;
+    if(over > 0){ for(let i = items.length - 1; i >= 0; i--){ const lim = i === items.length - 1 ? bot : items[i + 1].y - step; items[i].y = Math.min(items[i].y, lim); } }
+    if(items.length && items[0].y < top){ items[0].y = top; for(let i = 1; i < items.length; i++) items[i].y = Math.max(items[i].y, items[i - 1].y + step); }
+    return items;
+  }
+
+  function draw(){
+    G = geometry();
+    const { W, H, m, ph, pw, x, y } = G, out = [];
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.style.height = H + "px";
+    const right = m.l + pw;
+    // holes in the record, shaded only when Gaps = Broken
+    if(S.gaps === "broken") for(let k = 0; k < N - 1; k++) if(isGap(k)){
+      const a = x(k), b = x(k + 1);
+      out.push(`<rect class="band" x="${a}" y="${m.t}" width="${b - a}" height="${ph}"/>`);
+      if(b - a >= 48) out.push(`<text class="band-t" x="${(a + b) / 2}" y="${m.t + 15}" text-anchor="middle">no data</text>`);
+    }
+    // the value axis
+    G.ticks.forEach(v => {
+      const yy = Math.round(y(v)) + .5;
+      out.push(`<line class="gl" x1="${m.l}" x2="${right}" y1="${yy}" y2="${yy}"/>`);
+      out.push(`<text class="ax" x="${m.l - 6}" y="${yy + 3}" text-anchor="end">${S.m === "rank" ? "#" + v : fmtT(v)}</text>`);
+    });
+    // the time axis: a tick per snapshot, a year under the first snapshot of each year
+    const base = m.t + ph;
+    out.push(`<line class="gl" x1="${m.l}" x2="${right}" y1="${base + .5}" y2="${base + .5}"/>`);
+    if(G.brk != null){ const b = G.brk; out.push(`<rect x="${m.l - 4}" y="${b - 3}" width="${pw + 4}" height="6" fill="var(--bg)"/><path class="lead" d="M${m.l - 4} ${b + 1}L${m.l + 4} ${b - 3}M${m.l - 4} ${b + 4}L${m.l + 4} ${b}"/>`); }
+    for(let k = 0; k < N; k++){ const xx = Math.round(x(k)) + .5; out.push(`<line class="gl" x1="${xx}" x2="${xx}" y1="${base}" y2="${base + 3}"/>`); }
+    // years: on 1 January when time is true, under the first snapshot of the year when even; never closer than 30px
+    const years = [];
+    if(S.time === "date"){ for(let Y = new Date(T[0]).getUTCFullYear(); Y <= new Date(T[N - 1]).getUTCFullYear(); Y++){ const t = Date.UTC(Y, 0, 1); if(t >= T[0]) years.push([Y, m.l + (t - T[0]) / (T[N - 1] - T[0]) * pw]); } }
+    else { let yr = 0; for(let k = 0; k < N; k++){ const Y = new Date(T[k]).getUTCFullYear(); if(Y !== yr){ yr = Y; years.push([Y, x(k)]); } } }
+    let lastX = -1e9;
+    years.forEach(([Y, xx]) => { if(xx - lastX < 30) return; lastX = xx; xx = Math.round(xx) + .5;
+      if(S.time === "date") out.push(`<line class="gl" x1="${xx}" x2="${xx}" y1="${base}" y2="${base + 7}"/>`);
+      out.push(`<text class="ax" x="${xx}" y="${base + 19}" text-anchor="middle">${Y}</text>`); });
+    if(S.time === "even") for(let k = 0; k < N - 1; k++) if(isGap(k)){ const mx = (x(k) + x(k + 1)) / 2; out.push(`<rect x="${mx - 5}" y="${base - 4}" width="10" height="9" fill="var(--bg)"/><path class="lead" d="M${mx - 4} ${base + 5}L${mx - 1} ${base - 4}M${mx + 1} ${base + 5}L${mx + 4} ${base - 4}"/>`); }
+    // the cursor
+    if(cur) { const xx = Math.round(x(cur.k)) + .5; out.push(`<line class="cursor" x1="${xx}" x2="${xx}" y1="${m.t}" y2="${base}"/>`); }
+    // the series: receding ones first, the current one last
+    const order = SERIES.map((_, i) => i).sort((a, b) => (pins.has(a) - pins.has(b)) || ((cur && cur.s === a) - (cur && cur.s === b)));
+    const ends = [];
+    order.forEach(i => {
+      const active = !!cur && cur.s === i;
+      const dim = pins.size > 0 && !pins.has(i) && !active;
+      const c = inkOf(i, dim, active), sw = active ? 3 : dim ? 1 : 2;
+      const dash = S.series === "dashes" ? DASH[i] : "";
+      let solid = "", gapd = "", hitd = "", prev = -1;
+      for(let k = 0; k < N; k++){
+        const v = val(i, k); if(v == null) continue;
+        const p = x(k).toFixed(1) + " " + y(v).toFixed(1);
+        hitd += (prev < 0 ? "M" : "L") + p;
+        if(prev < 0){ solid += "M" + p; }
+        else {
+          let across = false; for(let j = prev; j < k; j++) if(isGap(j)) across = true;
+          if(across && S.gaps !== "straight"){ if(S.gaps === "dashed") gapd += "M" + x(prev).toFixed(1) + " " + y(val(i, prev)).toFixed(1) + "L" + p; solid += "M" + p; }
+          else solid += "L" + p;
+        }
+        prev = k;
+      }
+      out.push(`<path class="ln" d="${solid}" stroke="${c}" stroke-width="${sw}" stroke-dasharray="${dash}"/>`);
+      if(gapd) out.push(`<path class="ln" d="${gapd}" stroke="${c}" stroke-width="${sw}" stroke-dasharray="1 5"/>`);
+      // points: markers, or a small dot; the first appearance is always an open ring (entry)
+      const f = first(i);
+      for(let k = 0; k < N; k++){
+        const v = val(i, k); if(v == null) continue;
+        const xx = x(k), yy = y(v);
+        if(k === f && f > 0){ out.push(`<circle cx="${xx}" cy="${yy}" r="${dim ? 3 : 4.5}" fill="var(--bg)" stroke="${c}" stroke-width="1.5"/>`); continue; }
+        if(dim) continue;
+        if(S.series === "markers") out.push(shape(i, xx, yy, 3.5, "mk").replace('class="mk hollow"', `class="mk hollow" fill="var(--bg)" stroke="${c}" stroke-width="1.5"`).replace('class="mk"', `class="mk" fill="${c}" stroke="var(--bg)" stroke-width="1.5"`));
+        else if(S.series !== "dashes") out.push(`<circle cx="${xx}" cy="${yy}" r="2.5" fill="${c}"/>`);
+      }
+      if(active){ const v = val(i, cur.k); if(v != null) out.push(`<circle cx="${x(cur.k)}" cy="${y(v)}" r="7" fill="none" stroke="${c}" stroke-width="1.5"/>`); }
+      out.push(`<path class="hit" d="${hitd}" data-s="${i}"/>`);
+      ends.push({ i, y0: y(val(i, N - 1)), dim, c });
+    });
+    // labels: a key names a hue in that hue
+    const hueFill = e => S.series === "hues" && !e.dim ? ` style="fill:var(--series-${e.i + 1})"` : "";
+    if(S.labels === "leaders"){
+      spread(ends, m.t + 6, base - 4, 15).forEach(e => {
+        const x0 = right + 4, x1 = right + 10, x2 = right + 22;
+        if(Math.abs(e.y - e.y0) > .5) out.push(`<path class="lead" d="M${x0} ${e.y0}H${x1}L${x2 - 4} ${e.y}H${x2 - 2}"/>`);
+        out.push(`<text class="lab${e.dim ? " dim" : ""}" x="${x2 + 2}" y="${e.y + 4}"${hueFill(e)}>${SERIES[e.i].n}</text>`);
+      });
+    } else {
+      const list = ends.slice().sort((a, b) => a.y0 - b.y0);
+      const top = Math.max(m.t + 6, Math.min(list[0].y0, base - 4 - (list.length - 1) * 15));
+      list.forEach((e, j) => {
+        const yy = top + j * 15, x0 = right + 12;
+        out.push(`<g transform="translate(${x0} ${yy - 6})">${sample(e.i, e.dim).replace(/<svg[^>]*>|<\/svg>/g, "")}</g>`);
+        out.push(`<text class="lab-v" x="${x0 + 30}" y="${yy + 4}">${reads(e.i, N - 1)}</text>`);
+        out.push(`<text class="lab${e.dim ? " dim" : ""}" x="${x0 + 68}" y="${yy + 4}"${hueFill(e)}>${SERIES[e.i].n}</text>`);
+      });
+    }
+    svg.innerHTML = out.join("");
+    readout(); table();
+  }
+
+  // ---- the reading
+  function readout(){
+    slot.hidden = S.readout !== "slot";
+    let html;
+    if(!cur) html = `<span class="rest">Hover, tap, or focus the chart and use the arrow keys.</span>`;
+    else {
+      const s = cur.s, k = cur.k, f = first(s);
+      const who = `<span class="who">${sample(s, false)}${SERIES[s].n}</span>`;
+      html = SERIES[s].r[k] == null
+        ? `${who}<span class="q">${fmtD(k, true)}</span><span class="q">not listed until ${fmtD(f)}</span>`
+        : `${who}<span class="q">${fmtD(k, true)}</span><span>#${SERIES[s].r[k]}</span><span class="q">${fmtV(SERIES[s].v[k])} views per year</span>${k === f && f > 0 ? `<span class="q">first listed</span>` : ""}`;
+    }
+    slot.innerHTML = html;
+    if(S.readout === "float" && cur && SERIES[cur.s].r[cur.k] != null){
+      tip.hidden = false;
+      tip.innerHTML = `<b>${SERIES[cur.s].n}</b><span>${fmtD(cur.k, true)}</span><span>#${SERIES[cur.s].r[cur.k]} · ${fmtV(SERIES[cur.s].v[cur.k])} views/yr</span>`;
+      const px = G.x(cur.k), py = G.y(val(cur.s, cur.k)), tw = tip.offsetWidth, th = tip.offsetHeight;
+      let lx = px + 12, ly = py + 12;
+      if(lx + tw > G.W) lx = px - 12 - tw;
+      if(ly + th > G.H) ly = py - 12 - th;
+      tip.style.left = Math.max(0, lx) + "px"; tip.style.top = Math.max(0, ly) + "px";
+    } else tip.hidden = true;
+  }
+
+  // ---- the pin table
+  const tbody = $("#pins tbody");
+  function table(){
+    $("#pins-a").textContent = "Feb 2020"; $("#pins-b").textContent = "Aug 2026";
+    tbody.innerHTML = SERIES.map((s, i) => {
+      const a = s.r[0] == null ? "—" : reads(i, 0), b = reads(i, N - 1), on = pins.has(i);
+      return `<tr class="${hot === i || (cur && cur.s === i) ? "hot" : ""}"><th scope="row"><button type="button" class="pin" data-s="${i}" aria-pressed="${on}">${sample(i, pins.size > 0 && !on)}<span>${s.n}</span><span class="state">${on ? "pinned" : ""}</span></button></th><td class="num">${a}</td><td class="num">${b}</td></tr>`;
+    }).join("");
+  }
+  tbody.addEventListener("click", e => { const b = e.target.closest(".pin"); if(!b) return; toggle(+b.dataset.s); const nb = tbody.querySelector(`.pin[data-s="${b.dataset.s}"]`); if(nb) nb.focus(); });
+  tbody.addEventListener("pointerover", e => { const b = e.target.closest(".pin"); const i = b ? +b.dataset.s : -1; if(i !== hot && e.pointerType === "mouse"){ hot = i; cur = i < 0 ? cur : { s:i, k: cur ? cur.k : N - 1 }; draw(); } });
+  tbody.addEventListener("pointerleave", () => { if(hot >= 0){ hot = -1; draw(); } });
+
+  // ---- the full data table
+  function full(){
+    const unit = S.m === "rank" ? "rank" : "views per year";
+    let h = `<caption class="t-label" style="text-align:left;padding-bottom:var(--spacing-03);color:var(--text-dim)">Every snapshot, ${unit}</caption><thead><tr><th scope="col">Snapshot</th>${SERIES.map(s => `<th scope="col">${s.n}</th>`).join("")}</tr></thead><tbody>`;
+    for(let k = 0; k < N; k++) h += `<tr><th scope="row">${fmtD(k, true)}</th>${SERIES.map((s, i) => `<td>${s.r[k] == null ? "—" : reads(i, k)}</td>`).join("")}</tr>`;
+    $("#full").innerHTML = h + "</tbody>";
+  }
+
+  // ---- state <-> hash
+  function save(){
+    const p = new URLSearchParams();
+    for(const k in DEF) if(S[k] !== DEF[k]) p.set(k, S[k]);
+    if(pins.size) p.set("pins", [...pins].map(i => SERIES[i].n).join(","));
+    if(cur) p.set("at", SERIES[cur.s].n + "@" + DATES[cur.k]);
+    const h = p.toString().replace(/\+/g, "%20");
+    history.replaceState(null, "", h ? "#" + h : location.pathname + location.search);
+  }
+  function load(){
+    const p = new URLSearchParams(location.hash.slice(1));
+    for(const k in DEF){ const v = p.get(k); if(v && document.querySelector(`[data-opt="${k}"] [data-v="${v}"]`)) S[k] = v; }
+    pins = new Set((p.get("pins") || "").split(",").map(n => SERIES.findIndex(s => s.n === n)).filter(i => i >= 0));
+    const at = (p.get("at") || "").split("@"), s = SERIES.findIndex(x => x.n === at[0]), k = DATES.indexOf(at[1]);
+    cur = s >= 0 && k >= 0 ? { s, k } : null;
+  }
+  function sync(){
+    document.querySelectorAll("[data-opt]").forEach(g => g.querySelectorAll("button").forEach(b => { const on = b.dataset.v === S[g.dataset.opt]; b.classList.toggle("active", on); b.setAttribute("aria-pressed", on); }));
+    document.querySelectorAll("[data-cost]").forEach(p => p.innerHTML = COST[p.dataset.cost][S[p.dataset.cost]]);
+    if(S.theme === "auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.dataset.theme = S.theme;
+  }
+  function render(){ sync(); draw(); full(); save(); }
+
+  function toggle(i){ pins.has(i) ? pins.delete(i) : pins.add(i); if(pins.size === SERIES.length) pins.clear(); draw(); save(); }
+
+  document.querySelectorAll("[data-opt]").forEach(g => g.addEventListener("click", e => {
+    const b = e.target.closest("button"); if(!b) return;
+    S[g.dataset.opt] = b.dataset.v;
+    if(g.dataset.opt === "labels") measure();
+    render();
+  }));
+
+  // ---- pointer: the nearest snapshot, then the nearest series there
+  function near(ev, reach){
+    const b = svg.getBoundingClientRect(), px = ev.clientX - b.left, py = ev.clientY - b.top;
+    let k = 0, bd = 1e9; for(let j = 0; j < N; j++){ const d = Math.abs(G.x(j) - px); if(d < bd){ bd = d; k = j; } }
+    let s = -1; bd = reach;
+    SERIES.forEach((_, i) => { const v = val(i, k); if(v == null) return; const d = Math.abs(G.y(v) - py); if(d < bd){ bd = d; s = i; } });
+    return { s, k };
+  }
+  svg.addEventListener("pointermove", ev => {
+    if(ev.pointerType !== "mouse") return;
+    const n = near(ev, 24); const next = n.s < 0 ? null : n;
+    if(JSON.stringify(next) !== JSON.stringify(cur)){ cur = next; draw(); }
+  });
+  frame.addEventListener("pointerleave", ev => { if(ev.pointerType === "mouse" && document.activeElement !== frame && cur){ cur = null; draw(); save(); } });
+  svg.addEventListener("click", ev => {
+    const n = near(ev, ev.pointerType === "mouse" ? 24 : 36);
+    if(n.s < 0) return;
+    cur = n; toggle(n.s);
+  });
+
+  // ---- keys
+  const atK = k => SERIES.map((_, i) => i).filter(i => val(i, k) != null).sort((a, b) => G.y(val(a, k)) - G.y(val(b, k)));
+  frame.addEventListener("focus", () => { if(!cur){ cur = { s: atK(N - 1)[0], k: N - 1 }; draw(); save(); } });
+  frame.addEventListener("keydown", e => {
+    if(!cur) cur = { s: atK(N - 1)[0], k: N - 1 };
+    let { s, k } = cur, used = true;
+    switch(e.key){
+      case "ArrowLeft": k = Math.max(0, k - 1); break;
+      case "ArrowRight": k = Math.min(N - 1, k + 1); break;
+      case "Home": k = 0; break;
+      case "End": k = N - 1; break;
+      case "ArrowUp": case "ArrowDown": {
+        const list = atK(k); if(!list.length) break;
+        const j = list.indexOf(s);
+        s = j < 0 ? list[0] : list[Math.max(0, Math.min(list.length - 1, j + (e.key === "ArrowUp" ? -1 : 1)))];
+        break; }
+      case "Enter": case " ": e.preventDefault(); toggle(s); return;
+      case "Escape": cur = null; draw(); save(); return;
+      default: used = false;
+    }
+    if(!used) return;
+    e.preventDefault(); cur = { s, k }; draw(); save();
+  });
+
+  let rz = 0; addEventListener("resize", () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(draw); });
+  addEventListener("hashchange", () => { load(); render(); });
+  load(); sync(); measure(); render();
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measure(); draw(); });
+})();
+</script>
+</body>
+</html>

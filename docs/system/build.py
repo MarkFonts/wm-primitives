@@ -855,6 +855,23 @@ WIP = [
      "frames and Morf's builds, each schema drawn twice on the same live clocks: Deck, Slate, "
      "Ruler, Strip, Cells, Overlay. Decided: one primitive; no stage click; Morf's stops evenly "
      "by beat. Undecided: the schema. TRANSPORT.md has the coverage and what none has had."),
+    ("system/pages/timeline.html", "A line through time",
+     "the time-series chart: several series traced through dated snapshots, read by pointer, "
+     "touch, or keys, pinned to compare, on six real Google Fonts families. Live toggles for "
+     "the open questions, each with its cost: how series are told apart (ink, markers, dashes, "
+     "or a proposed hue set), labels, data gaps, time spacing, the log range, the readout, and "
+     "the active series. TIMELINE.md has the recommendation and what none has had."),
+    ("system/pages/timeline-color.html", "A line through time, round 2: color",
+     "round 1 found the chart unusable without color, so this round fixes its layout and asks "
+     "which six colors: nine candidate palettes, light and dark, drawn live on the chart, its "
+     "labels, the readout, and the pin table, each measured in the page for contrast against the "
+     "ground and its closest pair, normal and deutan. Checks for color vision, line weight, glow, "
+     "and faded ends; the crosshair, date pill, dimming, reveal, and axis tween are new."),
+    ("system/pages/timeline-12.html", "A line through time, round 3: twelve",
+     "the top twelve families of August 2026 in one fixed palette: the violet and blue ramps "
+     "alternating down the final ranking, 1px lines, no glow, no faded ends. The rolled-over "
+     "line takes the house acid, lifted above SDR white in dark on HDR screens; the Vision "
+     "simulation sits under the chart, with the weakest contrast and closest pairs measured."),
 ]
 WIP_CSS = """
 .wip{max-width:72ch}
