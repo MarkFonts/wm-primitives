@@ -121,3 +121,135 @@ as text, an sRGB fallback pair (color.css writes every token twice; these are OK
    (no React wrapper), mounted on a container with `{ dates, series, measure }`; the page becomes
    its fixture, and the a11y pass and a behaviour spec land with it.
 5. **The public page** — the full 100-family data, behind whatever density answer 4 settled.
+
+---
+
+## Round 2: color (2026-12-06)
+
+**Status: nine palettes drawn and measured. None chosen.** The page is
+[`docs/system/pages/timeline-color.html`](docs/system/pages/timeline-color.html). Round 1's page is
+frozen as it was.
+
+Mark's verdict on round 1: a chart with no color is unusable. So markers, ink weights, and dashes
+are out as the identity, and color is the decision.
+
+### What round 2 fixes from round 1
+
+Leaders at the right edge, dotted spans across the two holes, true dates, the split rank axis,
+straight segments, the Rank / Views switch, the pin table, the keys, and the screen-reader
+behavior. Their toggles are gone. The chart is the first thing on screen at 375×700: a kicker, the
+title, the switch, the readout, the plot. The intro moved below the chart.
+
+### The look, after Bklit UI
+
+Bklit UI's line chart (MIT, github.com/bklit/bklit-ui) is the model for the motion and hover.
+The page was built from Bklit's published docs and theme files. **No Bklit code is copied.**
+These values and behaviors are taken from it, each named in the page:
+
+- A vertical crosshair that snaps to snapshots, with faded ends.
+- A dot on every line at the snapshot under the crosshair.
+- A date pill on the time axis. Year labels near the pill hide.
+- The lines not in focus dim to opacity **0.3** (hovered, or pinned).
+- A left-to-right `clip-path` reveal on load: **1100ms**, `cubic-bezier(0.85, 0, 0.15, 1)`.
+  No motion token is that long, so the page declares `--dur-reveal` and `--ease-reveal` locally.
+- **Glow** (a toggle): a blurred copy of the stroke, at 0.7 opacity and twice the stroke width.
+- **Fade ends** (a toggle): a mask at both ends of the plot.
+
+The axis tween on Rank ↔ Views uses house motion, not Bklit's 500ms: `--dur-slow` (400ms) on
+`--ease`. The ticks fade in over the same time. Reduced motion turns off all of it.
+
+Bklit's curves are smoothed; these segments stay straight.
+
+### How the page measures
+
+Measurements are computed in the page for the theme on screen:
+
+- **Contrast:** the lowest WCAG contrast of any series against the ground. The quiet ink is
+  composited over the ground first.
+- **Closest pair:** the smallest pairwise ΔE in OKLab (×100), under normal vision and under
+  deuteranopia. The deuteranopia simulation is the Machado 2009 matrix at severity 1, in linear
+  RGB. The page marks a pair under 8 as weak.
+
+The **Vision** check runs the same matrices, plus protanopia, tritanopia, and greyscale, as an
+SVG `feColorMatrix` on the chart only. `window.__palettes()` returns every candidate's colors and
+measurements for both themes.
+
+### The nine, light / dark, and what each measured
+
+Colors are listed in final-rank order: Google Sans, Noto Sans JP, Inter, Montserrat, Poppins,
+and Lato. `ink` is `--text` and `quiet` is `--text-muted`.
+
+| palette | light | dark | lowest contrast (L / D) | closest pair, normal (L / D) | closest pair, deutan (L / D) |
+|---|---|---|---|---|---|
+| **Even wheel** | `oklch(.55 .14 H)`, H = 285, 70, 165, 350, 210, 25 | `oklch(.78 .13 H)`, same H | 3.9 Poppins / 9.0 Montserrat | 8.4 / 7.8, Montserrat vs. Lato | 3.9 Inter vs. Lato / 3.7 Inter vs. Montserrat |
+| **House** | zone blue `oklch(.6008 .1419 259.44)`, zone terracotta `oklch(.6386 .1216 40.30)`, zone green `oklch(.669 .1495 147.36)`, ink, amber `oklch(.60 .1369 76.32)` (derived), quiet | same, amber at the house warn `oklch(.7539 .1369 76.32)` | 2.6 Inter / 4.8 Google Sans | 8.0 Noto vs. Poppins / 12.6 Noto vs. Lato | **2.6** Noto vs. Inter, both themes |
+| **Okabe–Ito** | #0072B2, #D55E00, #009E73, #CC79A7, ink, #E69F00 | #56B4E9, #D55E00, #009E73, #CC79A7, #F0E442, #E69F00 | **2.0 Lato** / 5.0 Noto | 15.6 Noto vs. Lato, both themes | 7.6 Inter vs. Montserrat, both themes |
+| **Bklit Primary + one** | indigo `oklch(.585 .233 277.117)`, yellow `oklch(.852 .199 91.936)`, purple `oklch(.459 .156 302.679)`, mist `oklch(.56 .021 213.5)`, ink, emerald `oklch(.696 .17 162.48)` | same, emerald `oklch(.765 .177 163.223)` | **1.4 Noto** / **2.5 Inter** | 16.7 GS vs. Inter, both themes | 15.5 / 16.2 |
+| **Violet to blush** (rank order) | #29066B, #7D3AC1, #AF4BCE, #DB4CB2, #EB548C, #EA7369 | #FCEAE6, #F0A58F, #EA7369, #EB548C, #DB4CB2, #AF4BCE | 2.7 Lato / 4.3 Lato | **7.3** Montserrat vs. Poppins, both themes | **6.6** Poppins vs. Lato / Inter vs. Montserrat |
+| **Blue to mint** | #142459, #176BA0, #19AADE, #1AC9E6, #1CD7D2, #1DE4BD | #C7F9EE, #6DF0D2, #1DE4BD, #1AC9E6, #19AADE, #176BA0 | **1.5 Lato** / 3.3 Lato | **5.5** Poppins vs. Lato / **5.9** Noto vs. Inter | **5.1 / 5.2** |
+| **Maroon to yellow** | #820401, #C02323, #DE542C, #EF7E32, #EE9A3A, #EABD3B | #F7F4BF, #EABD3B, #EE9A3A, #EF7E32, #DE542C, #C02323 | **1.6 Lato** / 3.2 Lato | **6.3** Montserrat vs. Poppins / Inter vs. Montserrat | **4.5**, same pairs |
+| **Three ramps, two each** | #AF4BCE, #142459, #820401, #DB4CB2, #176BA0, #C02323 | #DB4CB2, #176BA0, #C02323, #FCEAE6, #1CD7D2, #EF7E32 | 3.35 Montserrat / 3.2 Inter | 9.7 GS vs. Montserrat / 19.8 GS vs. Inter | 9.6 / 14.4, GS vs. Poppins |
+| **Spot color** | quiet ink; spots `oklch(.56 .19 33)`, `oklch(.52 .15 245)` | quiet ink; spots `oklch(.70 .18 33)`, `oklch(.74 .13 245)` | 4.6 red spot / 6.4 quiet ink | 14.7 quiet vs. blue spot | 14.2 / 11.9 quiet vs. red spot |
+
+**Ramp steps dropped**, as the page computes them (3:1 against the ground; `#E7E34E` is always
+dropped as too near the signal):
+
+| ramp | light | dark |
+|---|---|---|
+| Violet to blush | #F0A58F and #FCEAE6 dropped; only five pass, so #EA7369 is kept at 2.7:1 | #29066B and #7D3AC1 dropped |
+| Blue to mint | #6DF0D2 and #C7F9EE dropped; only two pass, so four are kept at 1.5–2.4:1 | #142459 dropped; #1CD7D2 dropped for count |
+| Maroon to yellow | #F7F4BF dropped; only three pass, so three are kept at 1.6–2.5:1 | #820401 dropped |
+
+The reference image prints `#1AC9E6` twice. The fifth blue step is interpolated halfway to
+`#1DE4BD` (`#1CD7D2`).
+
+**Ramp order** is a check, not a palette. *By final rank* gives the step with the best contrast
+to Google Sans and runs down the ramp, so ranked neighbors are neighboring steps: the risk on 2px
+lines. *Spread* assigns steps 0, 3, 1, 4, 2, 5 down the ranking, so neighbors are two or three
+steps apart. The closest-pair numbers are the same either way; what changes is whether the closest
+pair sits side by side at the right edge.
+
+### What each costs
+
+- **Even wheel.** Calm, and no series outranks another. At one lightness, deuteranopia folds the
+  six into about three (3.7). The hues were searched for the widest closest pair, with acid hues
+  excluded.
+- **House.** The most native set: ReCal's three zone hues, the warn amber, and two inks. Two of
+  the six are grey, and terracotta against green fails deuteranopia (2.6).
+- **Okabe–Ito.** The published color-blind-safe set, and among the fixed sets that hold contrast on dark, the best balance of normal and deutan
+  separation among the fixed sets. Its orange is 2.0:1 on the light ground. Its yellow can't
+  live on light at all, so Poppins changes color between themes.
+- **Bklit Primary + one.** Bklit's five, with Bklit's own emerald as a sixth. Its hues are the
+  most separated, but the yellow vanishes on light (1.4) and the purple on dark (2.5).
+- **The three single ramps.** One family of color, the way Mark's reference sets a chart. On the
+  light ground only two to five of eight steps pass 3:1, so they fail contrast there. They are
+  also the weakest pairs on the page (4.5–7.3).
+- **Three ramps, two each.** Built from the same reference: two steps per ramp, searched together
+  over the steps that pass 3:1, and interleaved so ranked neighbors come from different ramps. It
+  is the only candidate over 3:1 in both themes with its closest pair near or over 10 under
+  deuteranopia. It loses the unity of a single ramp. Each family keeps its ramp across themes but
+  not its step, and Montserrat is almost white on dark.
+- **Spot color.** All six in the quiet ink. The first pinned (or hovered) line takes the red spot
+  and the second the blue. Editorial and quiet, but nothing can be identified until it is
+  touched. Feltron has published no palette or kit, so nothing here is attributed to him.
+
+### Recommendation
+
+1. **Three ramps, two each.** It measures best overall, it comes from Mark's own reference, and
+   it is the one candidate that holds contrast and separation in both themes and under
+   deuteranopia.
+2. **Okabe–Ito**, with one change before it ships: a darker orange for the light ground, and a
+   decision on Poppins' color in light.
+
+The **Even wheel** is the fallback if a single, calm voice matters more than deutan separation.
+Whichever wins becomes `--series-1…6` in `color.css`, written twice per theme the way every
+color token is (sRGB, then OKLCH). This is the first time the system gains categorical hues.
+
+### What round 2 has not had
+
+- [ ] A real phone. The page was checked at 375×700 in headless Chromium.
+- [ ] Desktop Safari. WebKit headless runs the reveal and the filters without console errors.
+- [ ] A screen-reader pass of the new hover layer. The crosshair and dots are `aria-hidden`; the
+      readout carries the reading.
+- [ ] A people test of the simulation. Machado's matrices are the standard, but a simulation is
+      not a reader.
