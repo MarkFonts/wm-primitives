@@ -134,7 +134,11 @@ test.describe('ReCal · the instrument around the primitive', () => {
     const doc = page.locator('.para-doc').first()
     await expect(doc).toBeVisible()
     const before = (await doc.textContent())?.slice(0, 80)
-    const tab = page.locator('.mode-row .text-tab', { hasText: /Tale of Two Cities/ })
+    /* ReCal#94: on desktop the sources are nested under the open tab in the tab column
+       (.mode-sub); the phone keeps them in .mode-row. Every tab renders its own copy and
+       only the open one is visible, so ask for the visible one, by its full name (the
+       narrow column shows "Tale of…"). */
+    const tab = page.locator('.text-tab[data-label="A Tale of Two Cities"]:visible')
     await tab.click()
     await page.waitForLoadState('networkidle')
     await expect(tab).toHaveClass(/\bon\b/)
