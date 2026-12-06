@@ -340,6 +340,7 @@ main.wm-grid{ padding-block:var(--spacing-06) var(--spacing-09); row-gap:var(--s
 .frame{ position:relative; border-radius:var(--radius); touch-action:pan-y; cursor:crosshair; }
 .frame:focus-visible{ outline-offset:4px; }
 .frame svg{ display:block; width:100%; overflow:visible; }
+.frame #labs{ position:absolute; left:0; top:0; pointer-events:none; }
 svg text{ font-family:var(--ui-font); font-variation-settings:var(--ui-fvs); font-variant-numeric:tabular-nums; }
 .ax{ font-size:var(--type-micro-size); fill:var(--text-muted); transition:opacity var(--dur-fast) var(--ease); }
 .ticks{ animation:fade-in var(--dur-slow) var(--ease) both; }
@@ -429,12 +430,15 @@ svg text{ font-family:var(--ui-font); font-variation-settings:var(--ui-fvs); fon
   <div class="slot t-body tnum" id="slot" aria-live="polite"></div>
   <div class="frame" id="frame" tabindex="0" role="group" aria-roledescription="chart" aria-label="Twelve families over 13 snapshots. Arrow keys move between snapshots and series, Enter pins." aria-describedby="slot">
     <svg id="svg" aria-hidden="true"></svg>
+    <svg id="labs" aria-hidden="true"></svg>
     <div class="hdr" id="hdr" aria-hidden="true"></div>
   </div>
   <div class="chart-ctl">
     <div class="check"><span class="t-ui">Vision</span><div class="ui-seg" role="group" aria-label="Color vision simulation" data-opt="cvd"><button type="button" data-v="none">None</button><button type="button" data-v="deut">Deutan</button><button type="button" data-v="prot">Protan</button><button type="button" data-v="trit">Tritan</button><button type="button" data-v="grey">Grey</button></div></div>
     <div class="check"><span class="t-ui">Rollover</span><div class="ui-seg" role="group" aria-label="Rollover line" data-opt="ro"><button type="button" data-v="hdr">Acid HDR</button><button type="button" data-v="acid">Acid</button><button type="button" data-v="ink">Ink</button></div></div>
     <div class="check"><span class="t-ui">Rollover weight</span><div class="ui-seg" role="group" aria-label="Rollover line weight" data-opt="rw"><button type="button" data-v="2">2px</button><button type="button" data-v="3">3px</button><button type="button" data-v="4">4px</button></div></div>
+    <div class="check"><span class="t-ui">Rollover label</span><div class="ui-seg" role="group" aria-label="Rollover label" data-opt="rl"><button type="button" data-v="line">At its line</button><button type="button" data-v="list">In the list</button></div></div>
+    <div class="check"><span class="t-ui">Others</span><div class="ui-seg" role="group" aria-label="Other labels" data-opt="lo"><button type="button" data-v="room">Make room</button><button type="button" data-v="stay">Stay</button></div></div>
   </div>
   <p class="met t-ui tnum" id="met"></p>
   <p class="foot t-ui">Source: archived copies of fonts.google.com/metadata/stats on the Wayback Machine, February 2020 to August 2026; the twelve are the top twelve of the August 2026 snapshot. There are no usable captures between March 2020 and July 2022, or between April 2023 and July 2025; those spans are dotted. Each point is the family’s font views over the trailing 12 months; rank is among all families in that snapshot. The vertical axis is logarithmic, split at #30 (10B views) so the top of the table gets room.</p>
@@ -553,7 +557,7 @@ svg text{ font-family:var(--ui-font); font-variation-settings:var(--ui-fvs); fon
   }
 
   // ---- state
-  const DEF = { m:"rank", cvd:"none", ro:"hdr", rw:"3", theme:"auto" };
+  const DEF = { m:"rank", cvd:"none", ro:"hdr", rw:"3", rl:"line", lo:"room", theme:"auto" };
   const S = Object.assign({}, DEF);
   let pins = [], cur = null, hover = false;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -564,7 +568,7 @@ svg text{ font-family:var(--ui-font); font-variation-settings:var(--ui-fvs); fon
   // the rolled-over line: acid (line form), its dot and the date pill in the fill form
   const RO = () => S.ro === "ink" ? { line:"var(--text)", fill:"var(--text)" } : { line:"var(--signal-ink)", fill:"var(--signal)" };
 
-  const $ = s => document.querySelector(s), svg = $("#svg"), frame = $("#frame"), slot = $("#slot"), hdr = $("#hdr");
+  const $ = s => document.querySelector(s), labs = $("#labs"), svg = $("#svg"), frame = $("#frame"), slot = $("#slot"), hdr = $("#hdr");
   const NS = "http://www.w3.org/2000/svg";
   const fmtV = v => { const u = v >= 1e12 ? ["T",1e12] : v >= 1e9 ? ["B",1e9] : ["M",1e6]; return (v / u[1]).toPrecision(3) + u[0]; };
   const fmtT = v => { const u = v >= 1e12 ? ["T",1e12] : v >= 1e9 ? ["B",1e9] : ["M",1e6]; return String(+(v / u[1]).toPrecision(3)) + u[0]; };
@@ -612,6 +616,66 @@ svg text{ font-family:var(--ui-font); font-variation-settings:var(--ui-fvs); fon
   // the reveal runs once; a redraw mid-reveal re-joins it at the same moment (negative delay)
   const revealLeft = () => { if(reduced.matches) return 0; if(!revealAt) revealAt = performance.now(); return durOf("--dur-reveal") - (performance.now() - revealAt); };
 
+  // ---- LABELS. Each family's label keeps its own state (where it is, where it is going, since
+  // when), so a new target always starts from where the label is now: no jump cuts, no queue.
+  // Leaders must follow the labels frame by frame and SVG "d" does not transition in Safari, so
+  // this is a small JS tween on the house ease rather than CSS transitions.
+  //   Make room: the rolled-over label travels from its slot to its line's end; the spread is
+  //     solved around it, and the others step aside one slot each, nearest first, 25ms apart.
+  //   Stay: the list keeps its places; labels within one label-height of the traveler fade out.
+  //   In the list: round 3 as first pushed.
+  const STEP = 15, STAGGER = 25;
+  const LS = SERIES.map(() => ({ y:null, from:0, to:0, t0:0, a:1, aFrom:1, aTo:1, anchor:null, dim:false, fill:"" }));
+  let labRaf = 0, labGeom = null, travelerY = null;
+  function labTargets(P, x, right, m, base, rs, ro, focus){
+    const top = m.t + 6, bot = base - 4, k = N - 1;
+    const now = performance.now(), snap = reduced.matches || !!tween || !labGeom || labGeom.W !== G.W || labGeom.m !== S.m;
+    labGeom = { right, W:G.W, m:S.m };
+    const items = SERIES.map((_, i) => ({ i, y0:P[i][k] })).filter(e => e.y0 != null);
+    let ends = spread(items.map(e => ({ ...e })), top, bot, STEP), fixY = null;
+    const atLine = S.rl === "line" && rs >= 0 && P[rs][k] != null;
+    if(atLine){
+      const y0 = P[rs][k];
+      if(S.lo === "room"){
+        const rest = ends.filter(e => e.i !== rs), up = rest.filter(e => e.y0 < y0 || (e.y0 === y0 && e.i < rs)), dn = rest.filter(e => !up.includes(e));
+        fixY = Math.min(bot - dn.length * STEP, Math.max(top + up.length * STEP, y0));
+        ends = [...spread(up, top, fixY - STEP, STEP), { i:rs, y0, y:fixY }, ...spread(dn, fixY + STEP, bot, STEP)];
+      } else { fixY = y0; ends.forEach(e => { if(e.i === rs) e.y = y0; }); }
+    }
+    // targets per family; the traveler's spot decides who moves first
+    const tgt = SERIES.map(() => null); ends.forEach(e => { tgt[e.i] = e; });
+    const A = atLine ? fixY : travelerY;
+    travelerY = atLine ? fixY : null;
+    const moving = [];
+    SERIES.forEach((_, i) => {
+      const L = LS[i], e = tgt[i];
+      let to = e ? e.y : (L.y == null ? P[i][N - 1] : L.y), a = e ? 1 : 0;
+      if(atLine && S.lo === "stay" && i !== rs && e && Math.abs(e.y - fixY) < 14) a = 0;
+      L.anchor = e ? e.y0 : null; L.dim = focus.size > 0 && !focus.has(i);
+      L.fill = i === rs ? ro.line : COL[i];
+      if(L.y == null || snap){ L.y = L.from = L.to = to; L.a = L.aFrom = L.aTo = a; L.t0 = now; return; }
+      if(Math.abs(to - L.to) > .5 || a !== L.aTo){ moving.push({ i, to, a, d:i === rs ? -1 : Math.abs(L.y - (A == null ? L.y : A)) }); }
+    });
+    moving.sort((p, q) => p.d - q.d).forEach((mv, n) => { const L = LS[mv.i]; L.from = L.y; L.aFrom = L.a; L.to = mv.to; L.aTo = mv.a; L.t0 = now + n * STAGGER; });
+    labStep();
+  }
+  function labStep(){
+    if(!labGeom) return;
+    const now = performance.now(), dur = durOf("--dur-med"); let busy = false;
+    LS.forEach(L => { const t = Math.min(1, Math.max(0, (now - L.t0) / dur)), e = EASE(t);
+      L.y = L.from + (L.to - L.from) * e; L.a = L.aFrom + (L.aTo - L.aFrom) * e; if(t < 1) busy = true; });
+    const { right } = labGeom, H = G.H, W = G.W, x0 = right + 4, x1 = right + 10, x2 = right + 22, out = [];
+    labs.setAttribute("viewBox", `0 0 ${W} ${H}`); labs.style.width = "100%"; labs.style.height = H + "px";
+    out.push(`<g${S.cvd !== "none" ? ` filter="url(#cvd-${S.cvd})"` : ""}>`);
+    LS.forEach((L, i) => { const op = L.a * (L.dim ? .3 : 1); if(op < .01) return;
+      out.push(`<g opacity="${op.toFixed(3)}">`);
+      if(L.anchor != null && Math.abs(L.y - L.anchor) > .5) out.push(`<path class="lead" d="M${x0} ${L.anchor.toFixed(1)}H${x1}L${x2 - 4} ${L.y.toFixed(1)}H${x2 - 2}"/>`);
+      out.push(`<text class="lab" x="${x2 + 2}" y="${(L.y + 4).toFixed(1)}" style="fill:${L.fill}">${SERIES[i].n}</text></g>`); });
+    out.push(`</g>`);
+    labs.innerHTML = out.join("");
+    if(busy && !labRaf) labRaf = requestAnimationFrame(() => { labRaf = 0; labStep(); });
+  }
+  window.__labs = () => LS.map((L, i) => ({ n:SERIES[i].n, y:+L.y.toFixed(1), to:+L.to.toFixed(1), a:+L.a.toFixed(2) }));
   function pts(Gm){ return SERIES.map((_, s) => DATES.map((_, k) => { const v = valIn(S.m, s, k); return v == null ? null : Gm.sc.y(v); })); }
 
   function draw(){
@@ -665,14 +729,8 @@ svg text{ font-family:var(--ui-font); font-variation-settings:var(--ui-fvs); fon
     // dots on every line at the current snapshot
     if(cur) SERIES.forEach((_, i) => { const yy = P[i][cur.k]; if(yy == null) return; const a = cur.s === i;
       out.push(`<circle cx="${px}" cy="${yy}" r="${a ? 5 : 3.5}" fill="${a ? ro.fill : COL[i]}" stroke="var(--bg)" stroke-width="2" opacity="${focus.size && !focus.has(i) ? .3 : 1}"/>`); });
-    // leaders and end labels, in their colors
-    const ends = SERIES.map((_, i) => ({ i, y0:P[i][N - 1] }));
-    spread(ends, m.t + 6, base - 4, 15).forEach(e => {
-      const x0 = right + 4, x1 = right + 10, x2 = right + 22, dim = focus.size > 0 && !focus.has(e.i);
-      out.push(`<g opacity="${dim ? .3 : 1}">`);
-      if(Math.abs(e.y - e.y0) > .5) out.push(`<path class="lead" d="M${x0} ${e.y0}H${x1}L${x2 - 4} ${e.y}H${x2 - 2}"/>`);
-      out.push(`<text class="lab" x="${x2 + 2}" y="${e.y + 4}" style="fill:${e.i === rs ? ro.line : COL[e.i]}">${SERIES[e.i].n}</text></g>`);
-    });
+    // leaders and end labels: a persistent layer, animated per label (see LABELS below)
+    labTargets(P, x, right, m, base, rs, ro, focus);
     // the date pill on the time axis
     if(cur){ const label = fmtD(cur.k), pw2 = label.length * 5.4 + 14, lx = Math.max(m.l, Math.min(right - pw2, px - pw2 / 2));
       out.push(`<g class="pill${S.ro === "ink" ? "" : " sig"}"><rect x="${lx}" y="${base + 6}" width="${pw2}" height="18" rx="9"/><text x="${lx + pw2 / 2}" y="${base + 18}" text-anchor="middle">${label}</text></g>`); }

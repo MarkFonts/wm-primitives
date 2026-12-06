@@ -297,3 +297,23 @@ glow, and no faded ends.
     overlay covers the acid line exactly, and it has no opacity, transform, or filter ancestors.
 - **Pinned lines** keep their palette color. Focus is the pins plus the rolled-over line; the rest
   dim to 0.3.
+- **The rolled-over label** (follow-up, Mark: a label is either "pushed out", fit among its
+  siblings, or "aligned with its rule", level with its line's end). Under the Rollover controls,
+  **Rollover label: At its line / In the list** and **Others: Make room / Stay**.
+  - **Make room** (the default) solves the spread around the traveler at its line's true end y.
+    It eases from its slot to its rule on `--dur-med` and `--ease`, and its leader shortens to
+    nothing. The labels it passes step aside one 15px slot each, nearest first, 25ms apart. When
+    the rollover ends or moves, everything eases back.
+  - Each label keeps its own state, so a new target starts from where the label is now: no jump
+    cuts and no queue. The labels live in a second, persistent SVG beside the chart (never an
+    ancestor of the HDR overlay). Leaders must follow the labels every frame, and SVG `d` does not
+    transition in Safari, so this is a small JS tween rather than CSS transitions. Reduced motion
+    snaps.
+  - When the list cannot fit above or below the traveler (Roboto Mono is last in Views, with
+    eleven labels above it), the traveler stops as close to its rule as fits: 7px low in that
+    case.
+  - **Stay** puts the traveler at its rule; labels within one label height fade out while the
+    rollover lasts, and nothing else moves.
+  - **In the list** is round 3 as first pushed.
+  - Checked in Rank and Views, at the top (#1 Roboto) and the bottom of the list, at 375 wide,
+    and by keyboard. At rest no two labels are closer than 14px; they may cross mid-flight.
