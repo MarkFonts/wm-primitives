@@ -12,6 +12,21 @@ Newest first.
 
 ---
 
+## 2026-12-06 · The ReCal source test follows the tab column
+
+**A consumer moved a control and the test kept clicking where it used to be.** ReCal#94 put
+the desktop's scene submenu inside a tab column: every tab renders its own copy in a
+`.mode-sub` and only the open one is visible; `.mode-row` keeps the status label alone.
+"Paragraph swaps its specimen source" still asked for `.mode-row .text-tab`, found the
+hidden copy, and waited 30 seconds for it to become visible. It was read as a flake once
+(#168 was merged over it) and then hung the `browser` job on main. The test now asks for the
+visible tab by `data-label`, which holds on the desktop column, on the narrow column that
+prints "Tale of…", and on the phone's row.
+
+**What it cost:** a red check dismissed as flaky on the day the consumer changed. A click
+test that times out right after a consumer merge is a moved control until shown otherwise.
+
+
 ## 2026-12-06 -- the time-series chart, round 3: twelve
 
 **`docs/system/pages/timeline-12.html`, and "Round 3: twelve" in TIMELINE.md.** Mark asked for the top twelve Google Fonts families, the violet and blue ramps alternating, 1px lines, no glow, and no faded ends. Rounds 1 and 2 stay frozen. The twelve are the top twelve of the 2026-08-12 snapshot, in final-rank order: Roboto, Open Sans, Google Sans, Noto Sans JP, Inter, Montserrat, Poppins, Lato, Material Icons, Roboto Condensed, Arimo, and Roboto Mono. The colors alternate down that ranking (#1 violet, #2 blue, and so on), six steps from each ramp, picked per theme by round 2's ramp picker. The palette list and the line-weight, glow, fade, and ramp-order checks are gone. Vision moved under the chart, beside a new **Rollover** choice (Acid HDR, Acid, or Ink) and a rollover weight (2, 3, or 4px). The rolled-over line takes `--signal-ink`; its dot and the date pill take `--signal`. In dark, on an HDR screen, an HTML overlay lifts it: the wordmark repo's 500-nit acid PQ swatch, inlined, masked to that one line. This is the only route that ships. The overlay has no opacity, transform, or filter above it, and light mode gets the plain token. The lift has only been checked for alignment and fallback; no screen here can show PQ. The page measures the theme on screen: light keeps five of twelve steps under 3:1 (the weakest is 1.5:1), and in dark under deuteranopia Roboto and Open Sans fall to ΔE 1.9. A follow-up adds **Rollover label** (At its line or In the list) and **Others** (Make room or Stay). By default the rolled-over label eases from its slot in the list to level with its line's end. The labels it passes step aside one slot each, 25ms apart, nearest first, and everything eases back when the rollover ends. Every move retargets from where each label is, so crossing lines quickly never jump-cuts. A second fix makes the label always land exactly on its rule, at every width, in Rank and Views. If the list doesn't fit, it first runs into the chart's margin, then tightens to a 13px step, and only then hides far dimmed labels. To make room, the narrow plot grows from 300 to 372px, and the Views band under the 10B split shrinks from 25% to 12%. The label column now fits "Roboto Condensed" at 513px, and the date pill hides the year labels it covers. Nothing in `src/` changes.
