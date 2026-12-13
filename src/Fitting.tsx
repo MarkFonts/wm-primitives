@@ -1,4 +1,4 @@
-/* Fitting.tsx — the controls for flattersatz.js, shared by every paragraph view.
+/* Fitting.tsx — the controls for wordset.js, shared by every paragraph view.
  *
  * The ENGINE was shared from the start; this is the interface, extracted once a second
  * app wanted it. font-proofer renders it in the TYPOGRAPHY sidebar, ReCal in the floating
@@ -13,7 +13,7 @@ import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type Re
 import { AxisSlider } from './AxisSlider'
 import { AxisTriplet } from './AxisTriplet'
 import { Collapse } from './Collapse'
-import { band, DEFAULTS, layoutParagraph, lineStyle, type Band, type FitMode, type FitOptions } from './flattersatz'
+import { band, DEFAULTS, layoutParagraph, lineStyle, type Band, type FitMode, type FitOptions } from './wordset'
 import { splitInlineMarkup } from './inlineMarkup'
 import { Icon } from './Icon'
 import { wmConfirm } from './confirm.js'
@@ -63,13 +63,13 @@ export function AlignmentButtons({ value, onChange, className = '' }: {
   )
 }
 
-/** justify -> justified, the rag switch -> flattersatz, neither -> off. Derived, never
+/** justify -> justified, the rag switch -> rag, neither -> off. Derived, never
  *  stored, so the two can never both be live. */
 export function fittingMode(textAlign: string, swissRag: boolean): FitMode {
   // Neither justified nor ragged still MEASURES: 'plain' breaks the lines itself so the
   // margin can hang its punctuation, and spends nothing while doing it. Only an explicit
   // 'off' hands the paragraph back to the browser.
-  return textAlign === 'justify' ? 'justified' : (swissRag ? 'flattersatz' : 'plain')
+  return textAlign === 'justify' ? 'justified' : (swissRag ? 'rag' : 'plain')
 }
 
 /* Two kinds of knob, and the props say which is which.
@@ -108,7 +108,7 @@ export function FittingControls({ value, onChange, mode, swissRag, onSwissRag, h
   const v = { ...DEFAULTS, ...value }
   const set = (patch: Partial<FitOptions>) => onChange({ ...value, ...patch })
   // const off = mode === 'off'   // only the indent row read this — see below
-  const rag = mode === 'flattersatz'
+  const rag = mode === 'rag' || mode === 'flattersatz'
   const [hj, setHj] = useState(false)
 
   /* The badge reports what the font AFFORDS, not what the row happens to be doing — so

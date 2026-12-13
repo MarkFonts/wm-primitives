@@ -1,6 +1,6 @@
 // Drag/wheel → continuous offset, with inertia on release. Seth Thompson's engine for
 // panning an infinite 2D grid (https://seththompson.com/articles/infinite-image-grids) —
-// distinct from Cheng Lou's PreText line-breaking work behind letterbox.js/flattersatz.js;
+// distinct from Cheng Lou's PreText line-breaking work behind letterbox.js/wordset.js;
 // this is a separate technique (grid panning, not text layout) by a separate author.
 // Ported near-verbatim; UiKitBoard is the only current call site.
 import { useEffect, useRef } from 'react'

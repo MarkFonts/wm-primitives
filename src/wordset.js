@@ -1,4 +1,6 @@
-/* flattersatz.js — optical line fitting, for any column of text.
+/* wordset.js — Wordset: justification in the browser, optical line fitting (H&J) for
+ * any column of text. The `rag` mode sets Flattersatz, Swiss typography's name for a rag
+ * set to a designed alternating measure, which is where its idea comes from.
  *
  * Ported from **Seth Thompson's** flattersatz demo (https://seththompson.com), read
  * out of the published bundle — the repo is gone; archived at web.archive.org,
@@ -14,7 +16,7 @@
  * JUSTIFIED — every line is fitted to one measure. Ordinary flush-both setting,
  * except that the fitting spends three things in order rather than only word space.
  *
- * FLATTERSATZ — the measure ALTERNATES: even lines get the full column, odd lines get
+ * RAG — the measure ALTERNATES: even lines get the full column, odd lines get
  * the column minus `ragWidth` (floored at MIN_MEASURE). Lines BREAK against their own
  * target, so the right edge falls into a designed two-step band rather than wherever
  * the words happened to stop — but they are not forced to fill it. The band shapes the
@@ -51,7 +53,7 @@
  *
  * A RAG must never take that residue. Spending it is what makes every line flush, and a
  * rag whose lines are all flush is just justified text at two measures — which is what
- * this did before the residue was fenced off. In flattersatz the caps are the whole
+ * this did before the residue was fenced off. In a rag the caps are the whole
  * budget: a line spends what it can and then STOPS SHORT, which is the rag.
  *
  * The last line of a paragraph is never fitted, and neither is a line already at or
@@ -74,7 +76,7 @@ export const DEFAULTS = {
   // something measures the lines. 'off' hands the paragraph back to the browser and is
   // kept for comparison, and for very long text where measuring everything is not worth
   // it.
-  mode: 'plain',                    // 'off' | 'plain' | 'justified' | 'flattersatz'
+  mode: 'plain',                    // 'off' | 'plain' | 'justified' | 'rag'
   ragWidth: 40,
   // Each budget is a BAND — { min, desired, max } in percent of natural. Desired is
   // where the line starts before anything is spent; min and max are how far the fitter
@@ -331,12 +333,17 @@ export function band(v) {
   return { min: v.min ?? 100, desired: v.desired ?? 100, max: v.max ?? 100 }
 }
 
+/** 'flattersatz' was the rag mode's value before the engine was Wordset; it is still
+ *  accepted, and read as 'rag' on the way in. */
+const modeOf = mode => (mode === 'flattersatz' ? 'rag' : mode)
+
 /** A rag spends nothing unless asked: the band IS the design, and any spend closes the
  *  gaps greedy leaves until the "rag" is flush to two measures. Justified always spends
  *  — reaching the measure is what justified means. */
 export function budgetsOf(limits) {
-  if (limits.mode === 'plain') return { wordSpacing: INERT, tracking: INERT, glyphScaling: INERT }
-  if (limits.mode === 'flattersatz') {
+  const mode = modeOf(limits.mode)
+  if (mode === 'plain') return { wordSpacing: INERT, tracking: INERT, glyphScaling: INERT }
+  if (mode === 'rag') {
     if (!limits.budgets) return { wordSpacing: INERT, tracking: INERT, glyphScaling: INERT }
     const r = limits.rag ?? {}
     return { wordSpacing: band(r.wordSpacing), tracking: band(r.tracking),
@@ -562,7 +569,7 @@ function protrude(runs, m, opts) {
 
 /** Even lines get the column; odd lines get the column less the rag. */
 function targetFor(columnWidth, ragWidth, lineIndex, mode) {
-  if (mode !== 'flattersatz') return columnWidth
+  if (mode !== 'rag') return columnWidth
   return lineIndex % 2 === 0 ? columnWidth : Math.max(MIN_MEASURE, columnWidth - ragWidth)
 }
 
@@ -871,7 +878,7 @@ function runsFrom(items, i, j) {
  * or null when the mode is off / the text cannot be measured yet.
  */
 export function layoutParagraph(input, reference, opts, indentPx = 0) {
-  const { mode } = opts
+  const mode = modeOf(opts.mode)
   if (mode === 'off' || !reference) return null
   const runs = toRuns(input)
   if (!runs.some(r => r.text.trim())) return null
@@ -1008,7 +1015,7 @@ export function lineStyle(l) {
  * Fit an element's own text in place, and keep it fitted through resizes. Reads the
  * element's live computed style, so it inherits whatever the page already sets.
  *
- *   applyTo(document.querySelector('.lede'), { mode: 'flattersatz', ragWidth: 60 })
+ *   applyTo(document.querySelector('.lede'), { mode: 'rag', ragWidth: 60 })
  *
  * Returns a stop() that disconnects the observer and restores the original text.
  */

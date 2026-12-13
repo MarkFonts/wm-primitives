@@ -1,6 +1,6 @@
 /* theme.js — the colour-scheme engine: one storage key, one attribute, one event.
  *
- * Plain ES-module JS, like letterbox.js and flattersatz.js, because one of its consumers
+ * Plain ES-module JS, like letterbox.js and wordset.js, because one of its consumers
  * (Kernpare) is a single HTML page with no React. ThemeSwitch.tsx is the React form of
  * the same thing and calls into here; a page without React calls mountThemeSwitch().
  *
