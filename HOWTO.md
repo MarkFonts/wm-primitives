@@ -39,7 +39,7 @@ In `tsconfig.json`:
 
 `import.meta.glob` is used in `glyphNames.ts` and `specimen.ts`; without `vite/client`
 you get five type errors in files you did not write. `allowJs` is for `UiKitBoard.jsx`
-and the plain-JS engines (`letterbox.js`, `flattersatz.js`).
+and the plain-JS engines (`letterbox.js`, `wordset.js`).
 
 ### 4 · Import the three token sheets — this is the step nothing warns you about
 

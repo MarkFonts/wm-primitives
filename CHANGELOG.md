@@ -12,6 +12,25 @@ Newest first.
 
 ---
 
+## 2026-12-12 · Wordset: the line fitter's name
+
+**`flattersatz.js` is `wordset.js`.** The engine is justification in the browser, H&J at
+the grade InDesign sets, and a rag is only one of its modes, so it no longer carries the
+rag's name. Wordset is the house WORD- name (like Wordproof): "set" is the typesetter's
+verb. The modes are `rag` and `justified`; "Swiss Rag" stays the rag's name in the panel,
+and Flattersatz survives as the credit line for where the rag's idea comes from (Swiss
+typography) in the engine's header. `src/flattersatz.d.ts` is `src/wordset.d.ts`;
+`fittingMode()` now returns `'rag'`. The exports are `WORDSET_DEFAULTS` and `applyWordset`.
+
+**Old names stay as aliases until font-proofer, ReCal and wordmark.nyc move:**
+`FLATTERSATZ_DEFAULTS` and `applyFlattersatz` are still exported from `index.ts`,
+`src/flattersatz.js` is a one-line shim that re-exports `./wordset.js`, and
+`mode: 'flattersatz'` is still accepted and read as `'rag'` on the way in (typed, and
+marked deprecated). `flattersatz.html` keeps its name: it is the archived copy of Seth
+Thompson's demo, not this engine.
+
+---
+
 ## 2026-12-06 · The ReCal source test follows the tab column
 
 **A consumer moved a control and the test kept clicking where it used to be.** ReCal#94 put
