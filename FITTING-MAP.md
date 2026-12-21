@@ -4,7 +4,7 @@ Hyphenation, justification and the Swiss rag are one engine and one control pane
 in this repo. Both apps consume them through `index.ts` and neither owns any of the
 logic. Line numbers drift; the function names don't.
 
-## The engine — `src/flattersatz.js`
+## The engine — Wordset, `src/wordset.js`
 
 Plain JS, no React, no build step, because wordmark.nyc script-tags it into a static page.
 
@@ -27,7 +27,7 @@ Plain JS, no React, no build step, because wordmark.nyc script-tags it into a st
 | Line → CSS | `lineStyle()` (~927) | The only place that emits style. |
 | Static-page helper | `applyTo()` (~951) | For script-tag use; no React. |
 
-Types are in `src/flattersatz.d.ts` — `FitOptions` is the readable summary of every knob.
+Types are in `src/wordset.d.ts` — `FitOptions` is the readable summary of every knob.
 
 ## The controls — `src/Fitting.tsx`
 
@@ -87,7 +87,7 @@ Neither app contains fitting logic. They own state and placement only.
 
 | …this | go here |
 |---|---|
-| what a fresh paragraph does | `DEFAULTS` in flattersatz.js |
+| what a fresh paragraph does | `DEFAULTS` in wordset.js |
 | which characters hang, and how far | `PROTRUSION` |
 | how words are hyphenated | `PREFIXES` / `SUFFIXES` / `hyphenPoints` |
 | how loose a justified line may get | the penalties in `kpBreak` |
