@@ -17,7 +17,7 @@
 //     the quiet ink. Printing it in all three fields says they are three values of
 //     three different things.
 //
-// `offset` exists because flattersatz stores tracking 100-centred (98/100/104) and
+// `offset` exists because Wordset stores tracking 100-centred (98/100/104) and
 // type people read it 0-centred (−2/0/+4). The store keeps its numbers; the control
 // shows yours. It is a display transform, not a second unit — all three H&J parameters
 // are percentages.

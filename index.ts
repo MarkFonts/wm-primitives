@@ -192,12 +192,15 @@ export { iosFocusGuard } from './src/iosFocusGuard.js'
 export { ROLES, POSTER, INK, TRACK_CAPS, LANDINGS, type as typeStyle, ink } from './src/type'
 export type { Role, Landing } from './src/type'
 
-// Optical line fitting: justified, or flattersatz (an alternating measure fitted line
+// Wordset, the line fitter: justified, or a rag (an alternating measure fitted line
 // by line). Plain JS so a static page can script-tag it; `applyTo` fits an element in
 // place, `layoutParagraph` + `lineStyle` are for consumers that render their own lines.
 // Ported from Seth Thompson's demo, built on Cheng Lou's PreText.
-export { layoutParagraph, lineStyle, applyTo as applyFlattersatz,
-         DEFAULTS as FLATTERSATZ_DEFAULTS, SWISS_PRESET } from './src/flattersatz'
+export { layoutParagraph, lineStyle, applyTo as applyWordset,
+         DEFAULTS as WORDSET_DEFAULTS, SWISS_PRESET,
+         // deprecated: the names from before the engine was Wordset, until
+         // font-proofer, ReCal and wordmark.nyc move
+         applyTo as applyFlattersatz, DEFAULTS as FLATTERSATZ_DEFAULTS } from './src/wordset'
 
 // A disclosure box that measures its own content, so a section's height is never a
 // number anyone has to keep up to date. Used by the fitting panel's two sections.
@@ -225,7 +228,7 @@ export { PARA_STYLE_ORDER, PARA_STYLE_LABEL, PARA_STYLE_DEFAULTS, fitOptionsFor 
 export type { ParaStyleKey, ParaStyleBase } from './src/paraStyles'
 
 export type { FittingControlsProps, Alignment } from './src/Fitting'
-export type { FitMode, FitOptions, FittedLine } from './src/flattersatz'
+export type { FitMode, FitOptions, FittedLine } from './src/wordset'
 
 // Gradients — the shape of a ramp, and the three things a ramp can carry. The package
 // already faded in three places and spelled it two ways; one of those spellings was the

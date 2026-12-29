@@ -1,8 +1,10 @@
-/* Types for flattersatz.js. The engine stays plain JS because wordmark.nyc script-tags
+/* Types for wordset.js. The engine stays plain JS because wordmark.nyc script-tags
    it into a static page (same reason as letterbox.js), so the types live here for the
    TSX consumers — ReCal type-checks with tsc, font-proofer strips with esbuild. */
 
-export type FitMode = 'off' | 'plain' | 'justified' | 'flattersatz'
+export type FitMode = 'off' | 'plain' | 'justified' | 'rag'
+  /** @deprecated The rag mode's old name; read as 'rag'. Use 'rag'. */
+  | 'flattersatz'
 
 /** A stretch of text sharing one emphasis. `value` is accepted as well as `text`,
  *  because that is the shape splitInlineMarkup already emits. */
@@ -19,7 +21,7 @@ export interface Band { min: number; desired: number; max: number }
 export type Budget = Band | number
 
 /** What layoutParagraph measures with when there is no DOM element to measure in:
- *  a column width, plus the caller's own shaper. See `measurerFrom` in flattersatz.js. */
+ *  a column width, plus the caller's own shaper. See `measurerFrom` in wordset.js. */
 export interface MeasurerSpec {
   /** The column width, in px. A reference element would have been asked for this. */
   width: number
@@ -48,7 +50,7 @@ export interface Measurer {
 
 export interface FitOptions {
   mode: FitMode
-  /** flattersatz: how much narrower the odd lines' measure is, in px */
+  /** rag: how much narrower the odd lines' measure is, in px */
   ragWidth: number
   /** Each budget is a band in percent of natural. A plain number is still accepted and
    *  still means the old single knob: below 100 a floor, above 100 a cap. */
@@ -57,9 +59,9 @@ export interface FitOptions {
   /** Expansion. Moves the font's own `wdth` axis when it has one, scaleX when it does
    *  not — see widthAxis. Off (100/100/100) unless asked for. */
   glyphScaling: Budget
-  /** flattersatz only: a rag spends nothing unless this is on. The band is the design. */
+  /** rag only: a rag spends nothing unless this is on. The band is the design. */
   budgets: boolean
-  /** flattersatz only, and separate from the bands above on purpose: the rag's knobs
+  /** rag only, and separate from the bands above on purpose: the rag's knobs
    *  must not re-set the justified paragraphs in the same proof. */
   rag: { tracking: number; wordSpacing: number; glyphScaling: number }
   /** Which edge is flush — the only edge a hanging character can straighten. Left and

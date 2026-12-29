@@ -17,7 +17,7 @@
  * decision — promoting one would just impose it on the other.
  */
 import { fittingMode, type Alignment } from './Fitting'
-import type { FitOptions } from './flattersatz'
+import type { FitOptions } from './wordset'
 
 export type ParaStyleKey = 'h1' | 'h2' | 'h3' | 'p'
 export const PARA_STYLE_ORDER: ParaStyleKey[] = ['h1', 'h2', 'h3', 'p']
